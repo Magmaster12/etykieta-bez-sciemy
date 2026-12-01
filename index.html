@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Etykieta bez ściemy – Interaktywny Rentgen Etykiet | PopLab</title>
+  <title>Etykieta bez ściemy – Sprawdzaj naukę za etykietą w 30 sekund | PopLab</title>
 
   <!-- Font Inter (Google Fonts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN (stylowanie układu i komponentów) -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,394 +40,404 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-200 selection:text-emerald-950">
 
   <!-- =====================================================================
-       GÓRNA NAWIGACJA (Zoptymalizowana pod komputer / laptop)
+       GÓRNA NAWIGACJA (Czysty układ desktopowy pod laptopa i nagranie MP4)
+       4 główne moduły naukowe w wyraźnej kolejności + zakładka pomocnicza
        ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 py-3">
 
-        <!-- Logo i nazwa aplikacji -->
-        <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
-            <!-- Ikona SVG: Lupa + Liść -->
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.5-3.5"></path>
-              <path d="M8.5 13.5c0-3 2-5 5-5 0 3-2 5-5 5Z"></path>
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-extrabold tracking-tight text-slate-900">Etykieta bez ściemy</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">PopLab KRD</span>
+        <!-- Logo + Hasło przewodnie popularyzujące naukę -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+                <path d="M8.5 13.5c0-3 2-5 5-5 0 3-2 5-5 5Z"></path>
+              </svg>
             </div>
-            <p class="text-xs text-slate-500 font-medium">Sprawdź skład, prawo i certyfikat w 30 sekund</p>
-          </div>
-        </button>
-
-        <!-- Główne zakładki nawigacyjne -->
-        <nav class="flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70 overflow-x-auto max-w-full" aria-label="Główna nawigacja">
-          <button data-tab="xray" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>🔬</span>
-            <span>Rentgen</span>
-            <span id="nav-xray-badge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">0/6</span>
-          </button>
-          <button data-tab="scanner" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>📷</span>
-            <span>Skaner</span>
-          </button>
-          <button data-tab="planner" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>🛒</span>
-            <span>Planer Zakupów</span>
-            <span id="nav-cart-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">0</span>
-          </button>
-          <button data-tab="quiz" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>🧠</span>
-            <span>Sprawdź się!</span>
-            <span id="nav-quiz-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">0%</span>
-          </button>
-          <button data-tab="cheatsheet" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>📋</span>
-            <span>Ściągawka</span>
-          </button>
-          <button data-tab="sources" type="button" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
-            <span>📚</span>
-            <span>Źródła</span>
-          </button>
-        </nav>
-
-        <!-- Przycisk resetu postępu -->
-        <div class="hidden xl:flex items-center gap-3">
-          <button id="open-reset-modal-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-colors">
-            ↺ Resetuj postęp
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         SKLEPOWY PASEK KATEGORII (wyraźne rozdzielenie: Leki vs Suplementy vs Kosmetyki vs Żywność)
-         =================================================================== -->
-    <div class="bg-slate-900 text-white border-t border-slate-800 no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs sm:text-sm">
-          <div class="flex flex-wrap items-center gap-1 sm:gap-2">
-            <span class="hidden lg:inline-block text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-2">Kategorie prawne:</span>
-
-            <!-- Kategoria 1: LEKI -->
-            <div class="cat-dropdown-group">
-              <button type="button" data-quick-cat="leki" class="quick-cat-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-rose-200 hover:bg-slate-800 hover:text-white transition-colors">
-                <span>💊</span>
-                <span>Leki (Produkty lecznicze)</span>
-                <span class="text-[10px] opacity-70">▾</span>
-              </button>
-              <div class="cat-dropdown-panel absolute left-0 top-full pt-2 w-72 z-50">
-                <div class="bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-3">
-                  <div class="px-2.5 py-1.5 mb-1.5 rounded-xl bg-rose-50 border border-rose-100">
-                    <div class="text-[11px] font-extrabold uppercase text-rose-800">Status prawny: Lek (URPL / GIF)</div>
-                    <div class="text-[11px] text-rose-700">Udowodnione działanie lecznicze i ścisły nadzór farmaceutyczny.</div>
-                  </div>
-                  <button type="button" data-cat-action="scanner-drug" data-target-id="magnelek-b6" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Witaminy i minerały w statusie leku</span><span class="text-slate-400">📷</span>
-                  </button>
-                  <button type="button" data-cat-action="scanner-drug" data-target-id="ibuprofen-400" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Przeciwbólowe i przeciwzapalne (OTC)</span><span class="text-slate-400">📷</span>
-                  </button>
-                  <button type="button" data-cat-action="scanner-drug" data-target-id="melatonina-lek" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Na sen i rytm dobowy (status leku)</span><span class="text-slate-400">📷</span>
-                  </button>
-                  <button type="button" data-cat-action="planner" data-target-cat="leki" class="w-full text-left px-3 py-2 mt-1 border-t border-slate-100 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50">
-                    Zobacz wszystkie leki w Planerze →
-                  </button>
-                </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Etykieta bez ściemy</span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">PopLab KRD</span>
               </div>
+              <p class="text-[11px] sm:text-xs text-slate-600 font-medium leading-snug">
+                <strong class="text-emerald-700 font-bold">E300 to witamina C, a suplement to nie lek</strong> – sprawdzaj naukę za etykietą w 30 sekund
+              </p>
             </div>
+          </button>
 
-            <!-- Kategoria 2: SUPLEMENTY DIETY -->
-            <div class="cat-dropdown-group">
-              <button type="button" data-quick-cat="suplementy" class="quick-cat-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-amber-200 hover:bg-slate-800 hover:text-white transition-colors">
-                <span>🧴</span>
-                <span>Suplementy diety</span>
-                <span class="text-[10px] opacity-70">▾</span>
-              </button>
-              <div class="cat-dropdown-panel absolute left-0 top-full pt-2 w-72 z-50">
-                <div class="bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-3">
-                  <div class="px-2.5 py-1.5 mb-1.5 rounded-xl bg-amber-50 border border-amber-100">
-                    <div class="text-[11px] font-extrabold uppercase text-amber-900">Status prawny: Żywność (GIS)</div>
-                    <div class="text-[11px] text-amber-800">Uzupełniają normalną dietę – prawnie nie służą do leczenia chorób.</div>
-                  </div>
-                  <button type="button" data-cat-action="xray" data-target-id="suplement-neurocalm" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Na stres i wyciszenie (Rentgen)</span><span class="text-slate-400">🔬</span>
-                  </button>
-                  <button type="button" data-cat-action="planner" data-target-cat="suplementy" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Porównaj suplementy w Planerze</span><span class="text-slate-400">🛒</span>
-                  </button>
-                  <button type="button" data-cat-action="scanner-drug" data-target-id="neurocalm-scan" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Sprawdź różnicę: Lek vs Suplement</span><span class="text-slate-400">📷</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Kategoria 3: KOSMETYKI -->
-            <div class="cat-dropdown-group">
-              <button type="button" data-quick-cat="kosmetyki" class="quick-cat-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-sky-200 hover:bg-slate-800 hover:text-white transition-colors">
-                <span>✨</span>
-                <span>Kosmetyki</span>
-                <span class="text-[10px] opacity-70">▾</span>
-              </button>
-              <div class="cat-dropdown-panel absolute left-0 top-full pt-2 w-72 z-50">
-                <div class="bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-3">
-                  <div class="px-2.5 py-1.5 mb-1.5 rounded-xl bg-sky-50 border border-sky-100">
-                    <div class="text-[11px] font-extrabold uppercase text-sky-900">Rozporządzenie (WE) 1223/2009</div>
-                    <div class="text-[11px] text-sky-800">Skład INCI oraz zasady uzasadniania oświadczeń (Rozp. 655/2013).</div>
-                  </div>
-                  <button type="button" data-cat-action="planner" data-target-cat="kosmetyki" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Kremy do twarzy – dobierz w Planerze</span><span class="text-slate-400">🛒</span>
-                  </button>
-                  <button type="button" data-cat-action="xray" data-target-id="krem-purebio" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Analiza etykiety kremu (Rentgen)</span><span class="text-slate-400">🔬</span>
-                  </button>
-                  <button type="button" data-cat-action="scanner-cert" data-target-id="cert-cosmos" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Certyfikaty kosmetyczne (COSMOS)</span><span class="text-slate-400">🏅</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Kategoria 4: ŻYWNOŚĆ -->
-            <div class="cat-dropdown-group">
-              <button type="button" data-quick-cat="zywnosc" class="quick-cat-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-emerald-200 hover:bg-slate-800 hover:text-white transition-colors">
-                <span>🥗</span>
-                <span>Żywność</span>
-                <span class="text-[10px] opacity-70">▾</span>
-              </button>
-              <div class="cat-dropdown-panel absolute left-0 top-full pt-2 w-72 z-50">
-                <div class="bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-3">
-                  <div class="px-2.5 py-1.5 mb-1.5 rounded-xl bg-emerald-50 border border-emerald-100">
-                    <div class="text-[11px] font-extrabold uppercase text-emerald-900">Rozporządzenie (UE) 1169/2011</div>
-                    <div class="text-[11px] text-emerald-800">Tabela na 100 g, kolejność składników i wykaz dodatków E (EFSA).</div>
-                  </div>
-                  <button type="button" data-cat-action="xray" data-target-id="baton-fitzero" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Przekąski i batony (porcja vs 100 g)</span><span class="text-slate-400">🔬</span>
-                  </button>
-                  <button type="button" data-cat-action="xray" data-target-id="woda-alkaline" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Napoje funkcjonalne i eko-hasła</span><span class="text-slate-400">🔬</span>
-                  </button>
-                  <button type="button" data-cat-action="xray" data-target-id="mus-owocowy" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 flex items-center justify-between">
-                    <span>Musy z symbolami E i Euroliściem</span><span class="text-slate-400">🔬</span>
-                  </button>
-                  <button type="button" data-cat-action="planner" data-target-cat="zywnosc" class="w-full text-left px-3 py-2 mt-1 border-t border-slate-100 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50">
-                    Porównaj żywność w Planerze →
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="hidden xl:flex items-center gap-1.5 text-[11px] text-slate-400">
-            <span>⚖️</span>
-            <span>Obiektywne zestawienia Plusów i Minusów · Edukacja konsumencka</span>
+          <!-- Pomocnicze akcje na mniejszych ekranach (< xl) -->
+          <div class="flex xl:hidden items-center gap-1.5 shrink-0">
+            <button data-tab="sources" type="button" class="nav-tab-aux px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 border border-slate-200 whitespace-nowrap">
+              📚 Źródła i Zespół
+            </button>
+            <button id="open-reset-modal-btn-mobile" type="button" title="Resetuj postęp" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 transition-colors">
+              ↺
+            </button>
           </div>
         </div>
+
+        <!-- Ścieżka użytkownika: 4 ponumerowane moduły naukowe + pomocnicza zakładka na desktopie -->
+        <div class="flex items-center justify-between xl:justify-end gap-2.5">
+          <nav class="flex items-center gap-1 bg-slate-100/95 p-1.5 rounded-2xl border border-slate-200/80 overflow-x-auto max-w-full" aria-label="Ścieżka 4 modułów naukowych">
+            <button data-tab="xray" type="button" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+              <span class="w-5 h-5 rounded-full bg-emerald-600/15 text-emerald-800 text-[11px] font-extrabold inline-flex items-center justify-center">1</span>
+              <span>Rentgen Etykiety</span>
+              <span id="nav-xray-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">0/6</span>
+            </button>
+
+            <span class="hidden md:inline nav-step-arrow" aria-hidden="true">→</span>
+
+            <button data-tab="scanner" type="button" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+              <span class="w-5 h-5 rounded-full bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
+              <span>Skaner i Certyfikaty</span>
+            </button>
+
+            <span class="hidden md:inline nav-step-arrow" aria-hidden="true">→</span>
+
+            <button data-tab="quiz" type="button" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+              <span class="w-5 h-5 rounded-full bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">3</span>
+              <span>Sprawdź się!</span>
+              <span id="nav-quiz-badge" class="hidden text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">0%</span>
+            </button>
+
+            <span class="hidden md:inline nav-step-arrow" aria-hidden="true">→</span>
+
+            <button data-tab="cheatsheet" type="button" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+              <span class="w-5 h-5 rounded-full bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">4</span>
+              <span>Ściągawka 30 s</span>
+            </button>
+          </nav>
+
+          <!-- Zakładka pomocnicza (Źródła i Zespół + Test Przed/Po + Kierunek 2027) i Reset na desktopie -->
+          <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-slate-200 shrink-0">
+            <button data-tab="sources" type="button" class="nav-tab-aux flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+              <span>📚</span>
+              <span>Źródła i Zespół</span>
+              <span id="nav-prepost-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold"></span>
+            </button>
+            <button id="open-reset-modal-btn" type="button" title="Zresetuj postęp w przeglądarce" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-colors">
+              ↺
+            </button>
+          </div>
+        </div>
+
       </div>
     </div>
   </header>
 
   <!-- =====================================================================
-       GŁÓWNA ZAWARTOŚĆ APLIKACJI (6 WIDOKÓW SPA)
+       GŁÓWNA ZAWARTOŚĆ APLIKACJI (4 MODUŁY NAUKOWE + ŹRÓDŁA I ZESPÓŁ)
        ===================================================================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
 
     <!-- ===================================================================
-         WIDOK 1: RENTGEN ETYKIETY (Układ dwukolumnowy pod laptop/desktop)
+         MODUŁ 1: RENTGEN ETYKIETY (Ekran startowy – czysty układ desktopowy)
          =================================================================== -->
     <section id="view-xray" class="tab-view animate-fade-in">
 
-      <!-- Górny baner kontekstowy i pasek wyboru produktów -->
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm mb-6">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
-              Moduł 1 · Obiektywny Rentgen Etykiety
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Rentgen Etykiety: Rzetelny wybór czy element do weryfikacji?
+      <!-- Boks wprowadzający: Mechanizm naukowy + filtr i wybór 6 przykładów -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm mb-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+          <div class="max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                Krok 1 z 4 · Punkt startowy
+              </span>
+              <span class="text-xs font-semibold text-slate-500">Interdyscyplinarny Rentgen Etykiety</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              Jaką zasadę naukową kryje codzienne opakowanie?
             </h1>
-            <p class="text-sm sm:text-base text-slate-600 mt-1">
-              Przeanalizuj 6 przykładowych produktów z 4 kategorii (w tym <strong>Lek OTC vs Suplement diety</strong>). Zamiast skrajnych ocen, poznasz wyważone <strong>plusy i kwestie wymagające uwagi</strong> pod kątem <strong class="text-sky-700">Chemii</strong>, <strong class="text-indigo-700">Prawa</strong>, <strong class="text-amber-700">Jakości</strong> i <strong class="text-rose-700">Grafiki</strong>.
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              Każdy z 6 przykładów uczy konkretnego mechanizmu naukowego: sprawdza <strong>cząsteczkę chemiczną i jej interakcje</strong>, <strong>status prawny badań klinicznych</strong> (lek vs suplement), <strong>niezależną certyfikację</strong> oraz <strong>psychologię percepcji</strong>.
             </p>
           </div>
-          <div class="flex items-center gap-3 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200 shrink-0">
-            <div class="text-right">
-              <div class="text-xs font-semibold text-slate-500">Prześwietlone produkty</div>
-              <div id="xray-progress-text" class="text-lg font-extrabold text-slate-900">0 z 6</div>
-            </div>
-            <div class="w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-              <div id="xray-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+
+          <!-- Prawa strona banera: Szybki pomiar PRZED/PO + licznik postępu -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button id="btn-jump-pretest" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+              <span>📊</span>
+              <span id="btn-jump-pretest-label">Test wiedzy PRZED / PO (3 pytania)</span>
+            </button>
+            <div class="flex items-center gap-3 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200">
+              <div class="text-right">
+                <div class="text-[11px] font-semibold text-slate-500">Prześwietlone</div>
+                <div id="xray-progress-text" class="text-sm font-extrabold text-slate-900">0 z 6</div>
+              </div>
+              <div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="xray-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Pasek filtrów kategorii w Rentgenie -->
-        <div id="xray-category-filter" class="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-slate-100">
-          <button type="button" data-xray-cat="all" class="xray-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Wszystkie (6)</button>
-          <button type="button" data-xray-cat="leki" class="xray-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100">💊 Leki</button>
-          <button type="button" data-xray-cat="suplementy" class="xray-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">🧴 Suplementy</button>
-          <button type="button" data-xray-cat="kosmetyki" class="xray-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">✨ Kosmetyki</button>
-          <button type="button" data-xray-cat="zywnosc" class="xray-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">🥗 Żywność</button>
+        <!-- 4 filary mechanizmu naukowego (czytelny pasek na starcie) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 py-3 border-b border-slate-100 text-xs">
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-sky-50/70 border border-sky-100">
+            <span class="text-base">🧪</span>
+            <div><strong class="text-sky-950">Chemia składników:</strong> <span class="text-slate-600">dawka, sole i interakcje</span></div>
+          </div>
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+            <span class="text-base">⚖️</span>
+            <div><strong class="text-indigo-950">Prawo i badania:</strong> <span class="text-slate-600">lek (URPL) vs żywność (GIS)</span></div>
+          </div>
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50/70 border border-amber-100">
+            <span class="text-base">🏅</span>
+            <div><strong class="text-amber-950">Certyfikacja:</strong> <span class="text-slate-600">rejestr UE/ISO vs znak własny</span></div>
+          </div>
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-rose-50/70 border border-rose-100">
+            <span class="text-base">🎨</span>
+            <div><strong class="text-rose-950">Percepcja:</strong> <span class="text-slate-600">green-cueing i efekt aureoli</span></div>
+          </div>
         </div>
 
-        <!-- Pasek wyboru produktów (wypełniany z app.js) -->
-        <div id="product-selector-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+        <!-- Kompaktowy filtr kategorii + 6 kart produktów w jednym wierszu na laptopie -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mb-3">
+          <div id="xray-category-filter" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-xray-cat="all" class="xray-cat-pill px-3 py-1 rounded-xl text-xs font-bold bg-slate-900 text-white">Wszystkie (6)</button>
+            <button type="button" data-xray-cat="leki" class="xray-cat-pill px-3 py-1 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100">💊 Leki OTC</button>
+            <button type="button" data-xray-cat="suplementy" class="xray-cat-pill px-3 py-1 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">🧴 Suplementy</button>
+            <button type="button" data-xray-cat="kosmetyki" class="xray-cat-pill px-3 py-1 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">✨ Kosmetyki</button>
+            <button type="button" data-xray-cat="zywnosc" class="xray-cat-pill px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">🥗 Żywność</button>
+          </div>
+          <span id="xray-cat-rule-hint" class="text-[11px] font-medium text-slate-500">
+            Wybierz produkt poniżej, oceń front opakowania i uruchom 4-warstwowy Rentgen.
+          </span>
+        </div>
+
+        <!-- Pasek wyboru produktów (wypełniany z app.js – 6 kolumn na komputerze) -->
+        <div id="product-selector-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
       </div>
 
-      <!-- Przestrzeń robocza: Lewa kolumna (Opakowanie + Pinezki) | Prawa kolumna (Decyzja + Rentgen) -->
+      <!-- Dwukolumnowa przestrzeń robocza pod laptopa: Lewa (Opakowanie sticky) | Prawa (Decyzja + Rentgen + Chemia bez żargonu) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- LEWA KOLUMNA: Wizualizacja etykiety i interaktywne pinezki -->
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <span id="product-category-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+              <span id="product-category-badge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">
                 Kategoria
               </span>
-              <h2 id="product-title" class="text-xl font-extrabold text-slate-900 mt-1.5">Nazwa produktu</h2>
+              <h2 id="product-title" class="text-lg font-extrabold text-slate-900 mt-1 leading-snug">Nazwa produktu</h2>
             </div>
-            <span id="xray-status-pill" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-              Czeka na decyzję
+            <span id="xray-status-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+              Czeka na ocenę
             </span>
           </div>
 
-          <!-- Scena produktu z kontenerem na SVG/PNG i pinezki (współrzędne %) -->
-          <div id="product-stage" class="relative w-full aspect-[4/5] max-w-md mx-auto rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200/70 border border-slate-200 overflow-hidden flex items-center justify-center select-none shadow-inner">
-            <div id="product-svg-wrapper" class="w-full h-full flex items-center justify-center p-4"></div>
+          <!-- Jednozdaniowa zasada naukowa wybranego przykładu -->
+          <div class="mb-3 px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-950 leading-relaxed">
+            <span class="font-extrabold uppercase tracking-wider text-[10px] text-emerald-800 block mb-0.5">🔬 Zasada naukowa tego przykładu:</span>
+            <span id="product-scientific-principle" class="font-medium"></span>
+          </div>
+
+          <!-- Scena produktu z kontenerem na SVG i pinezki (zoptymalizowana wysokość desktopowa) -->
+          <div id="product-stage" class="desktop-stage-box relative w-full aspect-[4/5] max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200/70 border border-slate-200 overflow-hidden flex items-center justify-center select-none shadow-inner">
+            <div id="product-svg-wrapper" class="w-full h-full flex items-center justify-center p-3"></div>
             <div id="xray-scanline-container"></div>
             <div id="hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
           </div>
 
           <!-- Podpowiedź pod produktem -->
-          <div id="stage-hint" class="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/80">
-            <span id="stage-hint-text">Przyjrzyj się uważnie napisom, znaczkom i drobnemu drukowi, a potem wybierz werdykt po prawej.</span>
+          <div id="stage-hint" class="mt-3 flex items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200/80">
+            <span id="stage-hint-text">Przyjrzyj się oznaczeniom i drobnemu drukowi, a następnie wybierz hipotezę po prawej.</span>
           </div>
         </div>
 
-        <!-- PRAWA KOLUMNA: Panel decyzji oraz 4-warstwowy Inspektor Rentgena -->
-        <div class="lg:col-span-7 flex flex-col gap-5">
+        <!-- PRAWA KOLUMNA: Panel decyzji, 4-warstwowy Rentgen oraz Prawdziwa Chemia bez żargonu -->
+        <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
 
-          <!-- KROK 1: Panel Decyzji -->
-          <div id="decision-card" class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
+          <!-- KROK 1: Panel Decyzji (Hipoteza użytkownika) -->
+          <div id="decision-card" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
             <!-- Stan przed podjęciem decyzji -->
             <div id="decision-prompt">
-              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                <span>Krok 1 z 2</span>
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <span>Etap 1 z 2</span>
                 <span>•</span>
-                <span>Twoja wstępna ocena etykiety</span>
+                <span>Sprawdź swoją intuicję przed prześwietleniem</span>
               </div>
-              <h3 class="text-xl font-extrabold text-slate-900 mb-2">
-                Jak oceniasz komunikaty i oznaczenia na tym opakowaniu?
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">
+                Jak oceniasz rzetelność komunikatów na tym opakowaniu?
               </h3>
-              <p id="product-teaser" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+              <p id="product-teaser" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <button id="btn-vote-kupuje" type="button" class="group flex items-center justify-center gap-3 p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-600 hover:border-emerald-600 text-emerald-900 hover:text-white font-bold text-base transition-all shadow-sm hover:shadow-md">
                   <span class="text-2xl group-hover:scale-110 transition-transform">✅</span>
                   <div class="text-left">
-                    <div>Oznaczenia rzetelne</div>
-                    <div class="text-xs font-medium opacity-80">Przejrzysty skład i wiarygodny status</div>
+                    <div class="text-sm sm:text-base">Oznaczenia rzetelne</div>
+                    <div class="text-xs font-medium opacity-80">Spójny skład, prawo i certyfikacja</div>
                   </div>
                 </button>
 
                 <button id="btn-vote-sciema" type="button" class="group flex items-center justify-center gap-3 p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-600 hover:border-amber-600 text-amber-950 hover:text-white font-bold text-base transition-all shadow-sm hover:shadow-md">
                   <span class="text-2xl group-hover:scale-110 transition-transform">🔍</span>
                   <div class="text-left">
-                    <div>Wymaga weryfikacji</div>
-                    <div class="text-xs font-medium opacity-80">Widzę hasła lub zabiegi marketingowe</div>
+                    <div class="text-sm sm:text-base">Wymaga weryfikacji</div>
+                    <div class="text-xs font-medium opacity-80">Chwyty marketingowe lub nieścisłości</div>
                   </div>
                 </button>
               </div>
             </div>
 
-            <!-- Stan po podjęciu decyzji (Zbalansowana analiza Plusy i Minusy) -->
+            <!-- Stan po podjęciu decyzji (Zbalansowana analiza naukowa: Plusy i Kwestie do uwagi) -->
             <div id="decision-result" class="hidden">
               <div class="flex items-start gap-3.5">
-                <div id="verdict-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"></div>
+                <div id="verdict-icon-box" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0"></div>
                 <div class="flex-1">
                   <div id="verdict-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide mb-1"></div>
-                  <h3 id="verdict-headline" class="text-lg font-extrabold text-slate-900"></h3>
-                  <p id="verdict-summary" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                  <h3 id="verdict-headline" class="text-base sm:text-lg font-extrabold text-slate-900"></h3>
+                  <p id="verdict-summary" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
                 </div>
               </div>
 
-              <!-- Wyważona karta Plusy / Na co zwrócić uwagę (bezpieczna prawnie) -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
                 <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80">
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1.5">✓ Plusy / Obiektywne atuty</div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1.5">✓ Obiektywne atuty produktu</div>
                   <ul id="verdict-pros-list" class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed"></ul>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80">
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">⚖️ Na co zwrócić uwagę</div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">⚖️ Co wymaga weryfikacji naukowej</div>
                   <ul id="verdict-cons-list" class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed"></ul>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- KROK 2: 4-warstwowy Inspektor Rentgena -->
-          <div id="xray-inspector-card" class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
+          <!-- KROK 2: 4-warstwowy Inspektor Rentgena + Prawdziwa Chemia bez żargonu -->
+          <div id="xray-inspector-card" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
 
             <!-- Blokada przed podjęciem decyzji -->
-            <div id="xray-locked-state" class="text-center py-10 px-4">
-              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3 border border-slate-200">
-                🔒
+            <div id="xray-locked-state" class="text-center py-8 px-4">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center text-xl mx-auto mb-2.5 border border-slate-200">
+                🔬
               </div>
-              <h4 class="text-base font-bold text-slate-800">Rentgen 4 warstw czeka na Twoją wstępną ocenę</h4>
-              <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-                Wybierz powyżej <strong>„Oznaczenia rzetelne”</strong> albo <strong>„Wymaga weryfikacji”</strong>, aby uruchomić interaktywne pinezki i zobaczyć obiektywną analizę chemiczną, prawną, jakościową i graficzną.
+              <h4 class="text-base font-bold text-slate-800">4 warstwy Rentgena, Słowniczek substancji i Interakcje czekają na Twoją ocenę</h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+                Kliknij powyżej <strong>„Oznaczenia rzetelne”</strong> albo <strong>„Wymaga weryfikacji”</strong>, aby aktywować pinezki na opakowaniu, analizę ekspercką oraz moduł chemii bez żargonu.
               </p>
             </div>
 
-            <!-- Aktywny inspektor Rentgena -->
-            <div id="xray-active-state" class="hidden">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Krok 2 z 2 · Rentgen aktywny</span>
-                  <h3 class="text-lg font-extrabold text-slate-900">Przełączaj warstwy lub klikaj pinezki na opakowaniu</h3>
+            <!-- Aktywny inspektor Rentgena i moduły chemiczne -->
+            <div id="xray-active-state" class="hidden space-y-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Etap 2 z 2 · Analiza 4 dyscyplin</span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Klikaj pinezki na opakowaniu lub przełączaj warstwy</h3>
+                  </div>
+                  <span id="layers-visited-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    Odkryto: 1/4 warstw
+                  </span>
                 </div>
-                <span id="layers-visited-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                  Odkryto: 1/4 warstw
-                </span>
+
+                <!-- 4 przyciski warstw (generowane przez app.js) -->
+                <div id="layer-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
+
+                <!-- Karta aktywnej warstwy z plakietką weryfikacji eksperckiej i klikalnym źródłem -->
+                <div id="layer-detail-box" class="rounded-2xl p-5 border-2 transition-all">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span id="layer-tag" class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full"></span>
+                    <span id="layer-expert-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-700 border border-slate-200/90 shadow-sm"></span>
+                  </div>
+
+                  <h4 id="layer-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2"></h4>
+                  <p id="layer-text" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4"></p>
+
+                  <!-- Bezpośrednie źródło poprzedzone jednym zdaniem po polsku bez żargonu -->
+                  <div class="pt-3.5 border-t border-slate-200/80 space-y-2">
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                      <strong class="text-slate-900">💡 Co wynika ze źródła (bez żargonu):</strong>
+                      <span id="layer-source-summary"></span>
+                    </p>
+                    <div>
+                      <a id="layer-source-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-900 text-slate-900 hover:text-white border border-slate-300 transition-colors shadow-sm">
+                        <span>📖</span>
+                        <span id="layer-source-label">Źródło naukowe / prawne</span>
+                        <span>↗</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <!-- 4 przyciski warstw (generowane przez app.js) -->
-              <div id="layer-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5"></div>
-
-              <!-- Karta aktywnej warstwy -->
-              <div id="layer-detail-box" class="rounded-2xl p-5 border-2 transition-all">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span id="layer-tag" class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full"></span>
-                  <span class="text-xs font-semibold text-slate-500">Pinezka na opakowaniu</span>
+              <!-- ===============================================================
+                   ROZBUDOWA CHEMICZNA BEZ ŻARGONU NA KAŻDEJ KARCIE PRODUKTU:
+                   1. Słowniczek substancji bez żargonu
+                   2. Jak związki działają w parze? (Interakcje)
+                   3. Tańszy zamiennik o tej samej substancji czynnej
+                   =============================================================== -->
+              <div class="pt-5 border-t border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Prawdziwa chemia za etykietą</span>
+                    <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Składniki, ich interakcje i zasada substancji czynnej</h4>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-900 border border-sky-200">
+                    ✓ Opracowanie chemiczne bez żargonu
+                  </span>
                 </div>
-                <h4 id="layer-title" class="text-xl font-extrabold text-slate-900 mb-2"></h4>
-                <p id="layer-text" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4"></p>
-                <div class="flex items-center gap-2 pt-3 border-t border-slate-200/80 text-xs text-slate-600">
-                  <span class="font-bold text-slate-800">📖 Źródło naukowe / prawne:</span>
-                  <span id="layer-source" class="font-medium"></span>
+
+                <!-- 1. Słowniczek substancji bez żargonu -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">
+                    🧪 Słowniczek substancji bez żargonu (co dokładnie jest w środku?)
+                  </div>
+                  <div id="product-glossary-list" class="grid grid-cols-1 gap-2.5"></div>
+                </div>
+
+                <!-- 2 & 3. Interakcje składników + Tańszy zamiennik o tej samej substancji czynnej -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200/90 flex flex-col justify-between">
+                    <div>
+                      <div class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1.5">
+                        ⚡ Jak związki działają w parze? (Interakcje)
+                      </div>
+                      <h5 id="product-interactions-title" class="text-sm font-extrabold text-slate-900 mb-1.5"></h5>
+                      <p id="product-interactions-text" class="text-xs text-slate-700 leading-relaxed"></p>
+                    </div>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/90 flex flex-col justify-between">
+                    <div>
+                      <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-1.5">
+                        🔄 Tańszy zamiennik o tej samej substancji czynnej
+                      </div>
+                      <h5 id="product-equivalent-title" class="text-sm font-extrabold text-slate-900 mb-1.5"></h5>
+                      <p id="product-equivalent-text" class="text-xs text-slate-700 leading-relaxed"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Dodatkowa ramka przy kosmetykach: ograniczenia listy INCI i skanera -->
+                <div id="product-cosmetic-limits-box" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-300/90">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1">
+                    ⚠️ Czego etykieta kosmetyku (i skaner) Ci nie powie?
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">
+                    <strong>Brak dokładnych stężeń w INCI:</strong> Poza wybranymi produktami (np. serum z zadeklarowanym 10% niacynamidem lub kwasem hialuronowym), unijne Rozporządzenie 1223/2009 nie wymaga podawania procentów składników. Z listy INCI odczytasz kolejność malejącą powyżej 1% udziału (składniki poniżej 1% mogą występować w dowolnej kolejności), więc sama obecność ekstraktu na etykiecie nie zawsze oznacza realne stężenie aktywne. Dodatkowo autentyczność eko-logo trzeba zawsze weryfikować po nazwie jednostki certyfikującej w publicznej bazie (np. COSMOS), a nie po samym obrazku z kamery.
+                  </p>
                 </div>
               </div>
 
-              <!-- Nawigacja między produktami -->
-              <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <button id="btn-prev-product" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                  ← Poprzedni produkt
+              <!-- Nawigacja między produktami i przejście do Kroku 2 ścieżki -->
+              <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button id="btn-prev-product" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                  ← Poprzedni przykład
                 </button>
-                <div class="flex items-center gap-2.5">
-                  <button id="btn-next-product" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors">
-                    Następny produkt →
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button id="btn-next-product" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors">
+                    Następny przykład →
                   </button>
-                  <button id="btn-goto-quiz-from-xray" type="button" class="hidden px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">
-                    Przejdź do Quizu „Sprawdź się!” →
+                  <button data-goto-tab="scanner" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors">
+                    Krok 2: Skaner i Certyfikaty →
+                  </button>
+                  <button id="btn-goto-quiz-from-xray" type="button" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">
+                    Krok 3: Sprawdź się! (Quiz) →
                   </button>
                 </div>
               </div>
@@ -439,29 +449,29 @@
     </section>
 
     <!-- ===================================================================
-         NOWY WIDOK: SKANER / APARAT (Leki – ulotki + Rozpoznawanie certyfikatów)
+         MODUŁ 2: SKANER I CERTYFIKATY (ChPL leków, Rejestry i Ograniczenia)
          =================================================================== -->
     <section id="view-scanner" class="tab-view hidden animate-fade-in">
       <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm mb-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full mb-2">
-              Nowy moduł · Skaner i Rozpoznawanie Oznaczeń
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full mb-2">
+              Krok 2 z 4 · Skaner i Weryfikacja w Rejestrach
             </span>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Skaner Leków (ChPL) oraz Znaków i Certyfikatów
+              Skaner Leków (ChPL) oraz Weryfikator Certyfikatów
             </h1>
-            <p class="text-sm sm:text-base text-slate-600 mt-1">
-              Uruchom kamerę lub skorzystaj z szybkiego trybu symulacji, aby sprawdzić <strong>temperaturę przechowywania, dawkowanie i przeciwwskazania leku</strong> albo zweryfikować znak jakości (np. <strong>Teraz Polska</strong>, <strong>Euroliść</strong>).
+            <p class="text-sm sm:text-base text-slate-600 mt-1 max-w-3xl">
+              Sprawdź substancję czynną, warunki przechowywania i przeciwwskazania produktu leczniczego (URPL) w kontraście do suplementu (GIS) albo zweryfikuj, <strong>kto przyznaje dany certyfikat i jak sprawdzić jego numer w oficjalnym rejestrze</strong>.
             </p>
           </div>
           <!-- Przełącznik trybu Skanera -->
           <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shrink-0">
             <button type="button" data-scanner-mode="drugs" class="scanner-mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-900 shadow-sm">
-              💊 Skaner Leków
+              💊 Lek vs Suplement
             </button>
             <button type="button" data-scanner-mode="certs" class="scanner-mode-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900">
-              🏅 Rozpoznaj Certyfikat
+              🏅 Certyfikaty i Rejestry
             </button>
           </div>
         </div>
@@ -471,7 +481,7 @@
         <!-- LEWA KOLUMNA: Podgląd aparatu + lista próbek do zeskanowania -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-extrabold text-slate-900">Podgląd aparatu / wizjer skanera</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Podgląd aparatu / symulator</h2>
             <div class="flex items-center gap-2">
               <button id="btn-toggle-camera" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
                 📷 Włącz aparat
@@ -488,16 +498,14 @@
             <video id="camera-video" class="hidden w-full h-full object-cover" autoplay playsinline muted></video>
             <img id="scanner-uploaded-img" class="hidden w-full h-full object-contain bg-slate-900" alt="Wgrane zdjęcie etykiety" />
 
-            <!-- Domyślny widok symulatora skanera -->
             <div id="scanner-placeholder" class="text-center px-6">
               <div class="text-4xl mb-2">📱</div>
-              <div class="text-sm font-bold text-white">Tryb symulacji skanera (gotowy pod laptopa)</div>
+              <div class="text-sm font-bold text-white">Tryb symulacji skanera (zoptymalizowany pod laptopa)</div>
               <p class="text-xs text-slate-400 mt-1">
-                Kliknij jedną z próbek poniżej, wgraj zdjęcie opakowania albo uruchom kamerę urządzenia, aby przetestować skanowanie na żywo.
+                Kliknij próbkę poniżej, wgraj zdjęcie opakowania lub uruchom kamerę, aby przetestować weryfikację oznaczeń.
               </p>
             </div>
 
-            <!-- Celownik i wiązka skanująca -->
             <div class="scanner-corner top-4 left-4 border-t-4 border-l-4 rounded-tl-lg"></div>
             <div class="scanner-corner top-4 right-4 border-t-4 border-r-4 rounded-tr-lg"></div>
             <div class="scanner-corner bottom-4 left-4 border-b-4 border-l-4 rounded-bl-lg"></div>
@@ -505,161 +513,91 @@
             <div id="scanner-laser" class="scanner-laser-line"></div>
 
             <div id="scanner-status-tag" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/85 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap">
-              Gotowy do rozpoznawania kodów i znaków
+              Gotowy do weryfikacji kodów i znaków
             </div>
           </div>
 
           <!-- Próbki do błyskawicznego zeskanowania (1 klik) -->
           <div>
             <div class="flex items-center justify-between mb-2.5">
-              <span id="scanner-samples-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Wybierz próbkę do zeskanowania:</span>
+              <span id="scanner-samples-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Wybierz próbkę do analizy:</span>
               <span class="text-[11px] text-slate-400">Symulacja 1-klik</span>
             </div>
-            <div id="scanner-samples-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Wypełniane dynamicznie przez app.js -->
-            </div>
+            <div id="scanner-samples-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
         </div>
 
-        <!-- PRAWA KOLUMNA: Wynik skanowania (Karta ulotki leku lub Karta certyfikatu) -->
+        <!-- PRAWA KOLUMNA: Wynik skanowania (Karta ChPL lub Karta certyfikatu z rejestrem) -->
         <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
-          <div id="scanner-result-container">
-            <!-- Wypełniane dynamicznie przez app.js -->
-          </div>
+          <div id="scanner-result-container"></div>
         </div>
       </div>
-    </section>
 
-    <!-- ===================================================================
-         NOWY WIDOK: PLANER ZAKUPÓW I WYSZUKIWARKA (Sklepy codzienne + Ankieta)
-         =================================================================== -->
-    <section id="view-planner" class="tab-view hidden animate-fade-in">
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm mb-6">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- JAWNA SEKCJA: CZEGO SKANER (I ETYKIETA) CI NIE POWIE -->
+      <div class="mt-6 bg-amber-50/80 rounded-3xl border-2 border-amber-200/90 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
-              Nowy moduł · Świadome planowanie zakupów
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full mb-1.5">
+              ⚠️ Uczciwe ograniczenia technologii i prawa etykietowania
             </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Planer Zakupów: Dobierz produkt w swoich codziennych sklepach
-            </h1>
-            <p class="text-sm sm:text-base text-slate-600 mt-1">
-              Zaznacz kategorię, sklepy w których robisz zakupy oraz co jest dla Ciebie ważne. Zobaczysz pełne składy, <strong>neutralne zestawienie plusów i kwestii do uwagi</strong> (w tym za co ewentualnie dopłacasz) oraz źródła wiedzy.
-            </p>
+            <h2 class="text-xl font-extrabold text-slate-900">Czego skaner (i sama etykieta) Ci nie powie?</h2>
           </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-right shrink-0">
-            <div class="text-xs font-bold text-emerald-800">Twoja lista zakupów</div>
-            <div id="planner-cart-summary" class="text-lg font-black text-emerald-950">0 produktów · 0,00 zł</div>
+          <span class="text-xs font-semibold text-amber-900">Krytyczne myślenie &gt; ślepa wiara w aplikację</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Ograniczenie 1: Rozpoznawanie obrazu vs rejestr -->
+          <div class="bg-white rounded-2xl p-5 border border-amber-200/90">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-2">
+              1. Ryzyko błędu rozpoznawania logo z kamery
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
+              Samo rozpoznawanie obrazu przez aparat może pomylić <strong>podrobione, stylizowane lub podobne kolorystycznie logo</strong> (np. zielony listek producenta) z oficjalnym certyfikatem. Dlatego rzetelna weryfikacja wymaga sprawdzenia <strong>numeru jednostki certyfikującej lub numeru pozwolenia w publicznym rejestrze</strong>:
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="https://www.gov.pl/web/ijhars/jednostki-certyfikujace" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">
+                PL-EKO-01..13 (IJHARS) ↗
+              </a>
+              <a href="https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel/eu-ecolabel-products-and-services_en" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">
+                Baza EU Ecolabel (ECAT) ↗
+              </a>
+              <a href="https://rejestry.ezdrowie.gov.pl/rpl/search/public" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100">
+                Rejestr Leków URPL ↗
+              </a>
+              <a href="https://powiadomienia.gis.gov.pl/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
+                Powiadomienia GIS ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Ograniczenie 2: Brak stężeń procentowych na etykietach kosmetyków -->
+          <div class="bg-white rounded-2xl p-5 border border-amber-200/90">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-2">
+              2. Brak dokładnych stężeń (%) na etykietach kosmetyków
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
+              Poza wybranymi produktami z dobrowolną deklaracją producenta (np. serum z <strong>10% niacynamidem</strong> czy <strong>2% kwasem hialuronowym</strong>), prawo UE (Rozp. 1223/2009) <strong>nie wymaga podawania dokładnych procentów składników</strong>. Z listy INCI wywnioskujesz kolejność ilościową powyżej 1% udziału (składniki poniżej 1% mogą być wpisane w dowolnej kolejności), ale nie zawsze odczytasz z niej, czy dany składnik występuje w realnym stężeniu aktywnym.
+            </p>
+            <a href="https://eur-lex.europa.eu/eli/reg/2009/1223/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:underline">
+              📖 Zobacz art. 19 Rozporządzenia (WE) nr 1223/2009 (zasady INCI) ↗
+            </a>
           </div>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- LEWA KOLUMNA: Ankieta potrzeb, filtry sklepów i Moja Lista Zakupów -->
-        <aside class="lg:col-span-4 space-y-5">
-          <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm space-y-5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-extrabold text-slate-900">1. Ankieta i filtry zakupowe</h2>
-              <button id="planner-reset-filters-btn" type="button" class="text-xs font-semibold text-emerald-700 hover:underline">Wyczyść</button>
-            </div>
-
-            <!-- Kategoria -->
-            <div>
-              <label for="planner-category-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Czego szukasz?</label>
-              <select id="planner-category-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="all">Wszystkie kategorie (8 przykładów)</option>
-                <option value="kosmetyki">✨ Kosmetyki (np. kremy do twarzy)</option>
-                <option value="leki">💊 Leki (produkty lecznicze OTC)</option>
-                <option value="suplementy">🧴 Suplementy diety</option>
-                <option value="zywnosc">🥗 Żywność codzienna i przekąski</option>
-              </select>
-            </div>
-
-            <!-- Sklepy codzienne -->
-            <div>
-              <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Gdzie robisz zakupy na co dzień?</span>
-              <div id="planner-stores-group" class="flex flex-wrap gap-2">
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400">
-                  <input type="checkbox" value="Rossmann" class="planner-store-cb accent-emerald-600" /> Rossmann
-                </label>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400">
-                  <input type="checkbox" value="Hebe" class="planner-store-cb accent-emerald-600" /> Hebe
-                </label>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400">
-                  <input type="checkbox" value="Biedronka" class="planner-store-cb accent-emerald-600" /> Biedronka
-                </label>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400">
-                  <input type="checkbox" value="Lidl" class="planner-store-cb accent-emerald-600" /> Lidl
-                </label>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400">
-                  <input type="checkbox" value="Apteka" class="planner-store-cb accent-emerald-600" /> Apteka
-                </label>
-              </div>
-            </div>
-
-            <!-- Priorytety z ankiety -->
-            <div>
-              <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Co jest dla Ciebie ważne?</span>
-              <div class="space-y-2">
-                <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 hover:bg-emerald-50/40">
-                  <input type="checkbox" value="dobra-cena" class="planner-pref-cb accent-emerald-600" />
-                  <span>Bez przepłacania za marketing (stosunek jakości do ceny)</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 hover:bg-emerald-50/40">
-                  <input type="checkbox" value="bezzapachowy" class="planner-pref-cb accent-emerald-600" />
-                  <span>Skóra wrażliwa / bez substancji zapachowych</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 hover:bg-emerald-50/40">
-                  <input type="checkbox" value="certyfikat-lub-lek" class="planner-pref-cb accent-emerald-600" />
-                  <span>Oficjalny certyfikat UE lub status leku (URPL)</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 hover:bg-emerald-50/40">
-                  <input type="checkbox" value="prosty-sklad" class="planner-pref-cb accent-emerald-600" />
-                  <span>Krótki, przejrzysty skład / mniej cukru</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Budżet -->
-            <div>
-              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span class="uppercase tracking-wider text-slate-500">Maksymalna cena</span>
-                <span id="planner-price-label" class="text-emerald-700">Do 80 zł</span>
-              </div>
-              <input id="planner-max-price" type="range" min="10" max="80" step="5" value="80" class="w-full accent-emerald-600 cursor-pointer" />
-            </div>
-          </div>
-
-          <!-- Zapisana Lista Zakupów -->
-          <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-base font-extrabold text-slate-900">📝 Moja Lista Zakupów</h2>
-              <button id="planner-clear-cart-btn" type="button" class="text-xs font-semibold text-rose-600 hover:underline hidden">Wyczyść listę</button>
-            </div>
-            <div id="planner-cart-list" class="space-y-2 text-xs text-slate-500">
-              Dodaj wybrane produkty z prawej strony, aby zaplanować zakupy.
-            </div>
-          </div>
-        </aside>
-
-        <!-- PRAWA KOLUMNA: Wyniki porównania produktów -->
-        <div class="lg:col-span-8 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div id="planner-results-count" class="text-sm font-bold text-slate-700">Znaleziono produktów: 8</div>
-            <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-              ⚖️ Przykłady edukacyjne · Ocena neutralna (Plusy / Na co zwrócić uwagę)
-            </div>
-          </div>
-
-          <div id="planner-results-grid" class="grid grid-cols-1 gap-4">
-            <!-- Wypełniane dynamicznie przez app.js -->
-          </div>
+        <!-- Pasek przejścia w ścieżce użytkownika -->
+        <div class="mt-5 pt-4 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+          <button data-goto-tab="xray" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-colors">
+            ← Krok 1: Rentgen Etykiety
+          </button>
+          <button data-goto-tab="quiz" type="button" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">
+            Krok 3: Sprawdź się! (Quiz) →
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         WIDOK 2: SPRAWDŹ SIĘ! (QUIZ – 12 pytań z 3 kategorii)
+         MODUŁ 3: SPRAWDŹ SIĘ! (QUIZ – zwięzłe puenty naukowe w stylu Duolingo)
          =================================================================== -->
     <section id="view-quiz" class="tab-view hidden animate-fade-in">
 
@@ -669,13 +607,13 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="max-w-2xl">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-3">
-                Moduł 2 · Sprawdź swoją wiedzę
+                Krok 3 z 4 · Trening szybkiej weryfikacji
               </span>
               <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Czy dasz się nabrać przy półce sklepowej?
+                Sprawdź się! Nauka za etykietą w krótkich pytaniach
               </h1>
               <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
-                Wybierz pełny test (12 pytań) albo jedną ze ścieżek tematycznych: zdrowe odżywianie i pułapki w tabelach, chemia bez strachu lub prawo i manipulacje marketingowe. Po każdej odpowiedzi od razu poznasz konkretne wyjaśnienie i źródło.
+                Wybierz pełny zestaw (12 pytań) lub jedną ze ścieżek tematycznych. Po każdej odpowiedzi otrzymasz <strong>krótką, konkretną puentę naukową (1–2 zdania)</strong> oraz bezpośredni link do źródła.
               </p>
             </div>
             <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 min-w-[200px] text-center shrink-0">
@@ -691,29 +629,14 @@
           <button data-quiz-cat="all" type="button" class="quiz-start-card text-left bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-6 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
             <div class="flex items-center justify-between mb-3">
               <span class="text-3xl">🎯</span>
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm">12 pytań · ok. 3 min</span>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm">12 pytań · ok. 2–3 min</span>
             </div>
             <h2 class="text-xl font-extrabold">Pełny Test „Łowcy Mitów”</h2>
             <p class="text-sm text-emerald-50 mt-1.5 leading-relaxed">
-              Wszystkie 3 obszary w jednym teście: tabele wartości odżywczych, E-dodatki, suplementy, UOKiK i greenwashing.
+              Wszystkie 3 obszary w jednym teście: chemia bez strachu, tabele żywieniowe oraz prawo, leki i certyfikaty.
             </p>
             <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold">
               <span>Rozpocznij pełny test</span>
-              <span>→</span>
-            </div>
-          </button>
-
-          <button data-quiz-cat="odzywianie" type="button" class="quiz-start-card text-left bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-3xl">🥗</span>
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">4 pytania</span>
-            </div>
-            <h2 class="text-xl font-extrabold text-slate-900">Zdrowe odżywianie i pułapki w tabelach</h2>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              „Bez dodatku cukru”, produkty „light”, kolejność składników oraz trik z zaniżoną porcją.
-            </p>
-            <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
-              <span>Sprawdź tę kategorię</span>
               <span>→</span>
             </div>
           </button>
@@ -725,9 +648,24 @@
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">Chemia bez strachu (walka z chemofobią)</h2>
             <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Czym jest E300, czy woda alkaliczna „odkwasza” oraz czy „naturalne” zawsze oznacza bezpieczne.
+              Czym jest E300, fizjologia pH krwi wobec wody alkalicznej oraz zasada dawki i cząsteczki.
             </p>
             <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700">
+              <span>Sprawdź tę kategorię</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button data-quiz-cat="odzywianie" type="button" class="quiz-start-card text-left bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🥗</span>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">4 pytania</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">Żywienie, cukry i pułapki w tabelach</h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              „Bez dodatku cukru”, produkty „light”, kolejność składników oraz trik z zaniżoną porcją.
+            </p>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
               <span>Sprawdź tę kategorię</span>
               <span>→</span>
             </div>
@@ -738,9 +676,9 @@
               <span class="text-3xl">⚖️</span>
               <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">4 pytania</span>
             </div>
-            <h2 class="text-xl font-extrabold text-slate-900">Prawo, certyfikaty i manipulacje</h2>
+            <h2 class="text-xl font-extrabold text-slate-900">Prawo, badania kliniczne i certyfikaty</h2>
             <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Suplement vs. lek, „przebadane dermatologicznie”, kryptoreklamy influencerów i prawdziwy Euroliść.
+              Suplement vs lek OTC, „przebadane dermatologicznie”, kryptoreklamy i prawdziwy Euroliść.
             </p>
             <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700">
               <span>Sprawdź tę kategorię</span>
@@ -776,15 +714,19 @@
           <!-- Opcje odpowiedzi (generowane przez app.js) -->
           <div id="quiz-options-container" class="flex flex-col gap-3"></div>
 
-          <!-- Natychmiastowe wyjaśnienie po wyborze odpowiedzi -->
+          <!-- Natychmiastowa zwięzła puenta naukowa (styl Duolingo + link) -->
           <div id="quiz-feedback-box" class="hidden mt-6 rounded-2xl p-5 border-2 animate-fade-in">
             <div class="flex items-start gap-3">
               <span id="quiz-feedback-icon" class="text-2xl shrink-0"></span>
-              <div>
+              <div class="flex-1">
                 <h4 id="quiz-feedback-title" class="text-base font-extrabold"></h4>
-                <p id="quiz-feedback-text" class="text-sm text-slate-700 mt-1 leading-relaxed"></p>
-                <div class="mt-2.5 text-xs font-semibold text-slate-600">
-                  📖 Źródło: <span id="quiz-feedback-source"></span>
+                <p id="quiz-feedback-text" class="text-sm text-slate-800 mt-1 leading-relaxed font-medium"></p>
+                <div class="mt-3">
+                  <a id="quiz-feedback-source-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-white/90 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 transition-colors">
+                    <span>📖</span>
+                    <span id="quiz-feedback-source">Źródło</span>
+                    <span>↗</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -802,7 +744,7 @@
       <div id="quiz-summary" class="hidden max-w-3xl mx-auto">
         <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm text-center">
           <div id="summary-emoji" class="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-4xl mx-auto mb-4">🏆</div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Twój wynik w teście</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Twój wynik w Quizie</span>
           <div id="summary-score-big" class="text-5xl font-black text-slate-900 mt-1">0 / 12</div>
           <div id="summary-rank-badge" class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold mt-3"></div>
           <p id="summary-message" class="text-sm sm:text-base text-slate-600 mt-3 max-w-xl mx-auto leading-relaxed"></p>
@@ -817,8 +759,8 @@
             <button id="quiz-back-cats-btn" type="button" class="px-5 py-3 rounded-2xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
               Wybierz inną kategorię
             </button>
-            <button data-goto-tab="cheatsheet" type="button" class="px-5 py-3 rounded-2xl text-sm font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 transition-colors">
-              📋 Pobierz Ściągawkę 30 s →
+            <button data-goto-tab="cheatsheet" type="button" class="px-5 py-3 rounded-2xl text-sm font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 transition-colors">
+              Krok 4: Ściągawka 30 s →
             </button>
           </div>
         </div>
@@ -827,7 +769,7 @@
     </section>
 
     <!-- ===================================================================
-         WIDOK 3: ŚCIĄGAWKA 30 SEKUND (Karta do pobrania PNG / druku)
+         MODUŁ 4: ŚCIĄGAWKA 30 SEKUND (Karta do pobrania PNG / druku)
          =================================================================== -->
     <section id="view-cheatsheet" class="tab-view hidden animate-fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -837,12 +779,12 @@
           <div id="print-cheatsheet" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-slate-900 p-6 sm:p-8 text-white">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="text-xs font-bold uppercase tracking-widest bg-white/15 px-3 py-1 rounded-full">Etykieta bez ściemy · Ściągawka zakupowa</span>
-                <span class="text-xs font-semibold text-emerald-200">30 sekund zamiast doktoratu</span>
+                <span class="text-xs font-bold uppercase tracking-widest bg-white/15 px-3 py-1 rounded-full">Krok 4 z 4 · Ściągawka naukowa 30 s</span>
+                <span class="text-xs font-semibold text-emerald-200">Etykieta bez ściemy · PopLab</span>
               </div>
-              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">TEST 3 PYTAŃ PRZY PÓŁCE</h1>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">NAUKA ZA ETYKIETĄ W 3 PYTANIACH</h1>
               <p class="text-sm sm:text-base text-emerald-100 mt-1.5">
-                „Zielony listek to nie dowód – sprawdź skład, prawo i certyfikat w 30 sekund.”
+                „E300 to witamina C, a suplement to nie lek – sprawdzaj naukę za etykietą w 30 sekund.”
               </p>
             </div>
 
@@ -851,11 +793,11 @@
               <div class="flex items-start gap-4 p-5 rounded-2xl bg-sky-50/70 border border-sky-200/80">
                 <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">1</div>
                 <div>
-                  <h2 class="text-lg font-extrabold text-slate-900">CO JEST NA 1. MIEJSCU? <span class="text-sky-700 font-semibold text-sm">(Skład i tabela)</span></h2>
+                  <h2 class="text-lg font-extrabold text-slate-900">JAKA CZĄSTECZKA I DAWKA? <span class="text-sky-700 font-semibold text-sm">(Chemia i tabela na 100 g)</span></h2>
                   <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
-                    <li><strong>Odwróć opakowanie</strong> – front to reklama, tył to fakty prawnie regulowane.</li>
-                    <li>Pierwsze 3 składniki stanowią większość produktu (kolejność jest zawsze malejąca).</li>
-                    <li>Cukry i kalorie porównuj <strong>zawsze na 100 g / 100 ml</strong>, nigdy „na porcję”.</li>
+                    <li><strong>Odwróć opakowanie</strong> – pierwsze 3 składniki stanowią bazę produktu (w kosmetykach INCI nie podaje dokładnych stężeń % poniżej i powyżej progu 1%).</li>
+                    <li>Cukry i kalorie porównuj <strong>zawsze na 100 g / 100 ml</strong>, nigdy „na sugerowaną porcję”.</li>
+                    <li>O działaniu decyduje konkretny związek chemiczny i forma soli (np. <strong>mleczan magnezu + B6</strong> vs słabo przyswajalny tlenek magnezu), a nie nazwa handlowa.</li>
                   </ul>
                 </div>
               </div>
@@ -864,11 +806,11 @@
               <div class="flex items-start gap-4 p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80">
                 <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">2</div>
                 <div>
-                  <h2 class="text-lg font-extrabold text-slate-900">LEK, JEDZENIE CZY PUSTA OBIETNICA? <span class="text-indigo-700 font-semibold text-sm">(Prawo i chemia)</span></h2>
+                  <h2 class="text-lg font-extrabold text-slate-900">LEK Z BADANIAMI CZY ŻYWNOŚĆ? <span class="text-indigo-700 font-semibold text-sm">(Prawo i toksykologia)</span></h2>
                   <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
-                    <li><strong>Suplement diety = żywność</strong>, nie lek (nie musi przechodzić badań skuteczności).</li>
-                    <li>„Bez dodatku cukru” ≠ „bez cukru”; hasło „100% bez chemii” jest fizycznie niemożliwe.</li>
-                    <li>Symbole <strong>E</strong> to przebadane dodatki – często zwykłe składniki naturalne (np. <strong>E300 = witamina C</strong>, E330 = kwas cytrynowy, E440 = pektyny).</li>
+                    <li><strong>Produkt leczniczy (URPL)</strong> ma udowodnioną skuteczność i kontrolę dawki; <strong>suplement diety (GIS)</strong> to prawnie żywność bez badań klinicznych leczenia.</li>
+                    <li>„Bez dodatku cukru” ≠ 0 g cukru (daktyle i syropy podnoszą glukozę); hasło „100% bez chemii” jest fizycznie niemożliwe.</li>
+                    <li>Symbole <strong>E</strong> to przebadane przez EFSA dodatki (np. <strong>E300 = witamina C</strong>, E330 = kwas cytrynowy, E440 = pektyny z jabłek).</li>
                   </ul>
                 </div>
               </div>
@@ -877,47 +819,24 @@
               <div class="flex items-start gap-4 p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
                 <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">3</div>
                 <div>
-                  <h2 class="text-lg font-extrabold text-slate-900">KTO TO SPRAWDZIŁ? <span class="text-amber-700 font-semibold text-sm">(Jakość i grafika)</span></h2>
+                  <h2 class="text-lg font-extrabold text-slate-900">KTO TO KONTROLUJE W REJESTRZE? <span class="text-amber-700 font-semibold text-sm">(Jakość i percepcja)</span></h2>
                   <ul class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside">
-                    <li>Zignoruj zielony kolor, papierową teksturę, listki i hasła „eko / naturalne” (<em>green-cueing</em>).</li>
-                    <li>Prawdziwy certyfikat ma <strong>oficjalną nazwę i kod kontroli</strong> (np. Euroliść + <code>PL-EKO-XX</code>, EU Ecolabel, normy ISO).</li>
-                    <li>Ładna złota pieczątka bez nazwy niezależnej jednostki? To tylko dekoracja.</li>
+                    <li>Zignoruj zielone tło, listki i hasła „eko / detox” (<em>green-cueing</em> oraz <em>science-washing</em>).</li>
+                    <li>Nie ufaj samemu obrazkowi logo – sprawdź <strong>kod jednostki w rejestrze</strong> (np. Euroliść + <code>PL-EKO-01</code>, licencja EU Ecolabel, baza COSMOS).</li>
+                    <li>Naturalne olejki eteryczne (np. <em>Limonene</em>) w eko-kremie nadal mogą wywoływać alergię kontaktową.</li>
                   </ul>
-                </div>
-              </div>
-
-              <!-- Mini-słowniczek pułapek -->
-              <div class="pt-4 border-t border-slate-200">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">Mini-słowniczek najczęstszych haczyków</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="font-bold text-slate-900 block mb-0.5">„Przebadany dermatologicznie”</span>
-                    <span class="text-slate-600">Nie informuje o skali testu ani jego wyniku. Każdy kosmetyk w UE i tak musi mieć ocenę bezpieczeństwa.</span>
-                  </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="font-bold text-slate-900 block mb-0.5">„Light / Fit”</span>
-                    <span class="text-slate-600">Oznacza min. 30% mniej kalorii/tłuszczu względem pierwowzoru – nie oznacza, że produkt jest niskokaloryczny.</span>
-                  </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="font-bold text-slate-900 block mb-0.5">Kod rabatowy influencera</span>
-                    <span class="text-slate-600">Według UOKiK każda korzyść (prowizja, paczka PR) musi być wyraźnie oznaczona jako #reklama.</span>
-                  </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="font-bold text-slate-900 block mb-0.5">„Odkwasza / Detoks”</span>
-                    <span class="text-slate-600">Hasło marketingowe. Za pH krwi i usuwanie toksyn odpowiadają nerki, płuca i wątroba.</span>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Prawa kolumna: Akcje pobierania, kopiowania i druku -->
+        <!-- Prawa kolumna: Akcje pobierania, kopiowania, druku + domknięcie Testu PRZED/PO -->
         <div class="lg:col-span-4 space-y-5 no-print">
           <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
-            <h2 class="text-lg font-extrabold text-slate-900 mb-2">Zabierz Ściągawkę ze sobą</h2>
+            <h2 class="text-lg font-extrabold text-slate-900 mb-2">Zapisz Ściągawkę na telefon lub komputer</h2>
             <p class="text-sm text-slate-600 mb-5 leading-relaxed">
-              Zapisz gotową grafikę na dysku lub w galerii telefonu, aby mieć „Test 3 Pytań” pod ręką podczas codziennych zakupów.
+              Pobierz gotową kartę graficzną PNG (generowaną lokalnie w przeglądarce), skopiuj notatkę lub wydrukuj wersję A4.
             </p>
 
             <div class="space-y-3">
@@ -938,12 +857,16 @@
             </div>
           </div>
 
-          <div class="bg-emerald-900 text-white rounded-3xl p-6 shadow-sm">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">Wskazówka do prezentacji</div>
-            <h3 class="text-base font-extrabold mb-2">Dlaczego ta funkcja działa?</h3>
-            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-              Zamiast długiego wykładu, odbiorca wychodzi z narzędzia z konkretnym nawykiem i plikiem PNG w telefonie. Przycisk powyżej generuje obraz wysokiej rozdzielczości w locie (HTML5 Canvas) bez zewnętrznego serwera.
+          <!-- Wezwanie do domknięcia pomiaru PO (SMART) -->
+          <div class="bg-indigo-950 text-white rounded-3xl p-6 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1.5">Dowód skuteczności (Miernik SMART)</div>
+            <h3 class="text-base font-extrabold mb-2">Sprawdź swój wynik „Przed i Po”!</h3>
+            <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed mb-4">
+              Przeszedłeś przez główne moduły naukowe. Kliknij 3-pytaniowy test kontrolny w zakładce o projekcie i zobacz automatycznie wyliczony przyrost wiedzy.
             </p>
+            <button id="btn-goto-posttest" type="button" class="w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors">
+              📊 Wykonaj pomiar PO (3 pytania) →
+            </button>
           </div>
         </div>
 
@@ -951,90 +874,129 @@
     </section>
 
     <!-- ===================================================================
-         WIDOK 4: ŹRÓDŁA NAUKOWE, ZESPÓŁ 2 I ANKIETA TESTOWA (FORUM)
+         ZAKŁADKA POMOCNICZA: ŹRÓDŁA, ZESPÓŁ, TEST PRZED/PO I ETAP ROZWOJU 2027
          =================================================================== -->
     <section id="view-sources" class="tab-view hidden animate-fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Lewa kolumna: Bibliografia naukowa i prawna -->
+        <!-- LEWA KOLUMNA: Kierunek rozwoju 2027 (dawny Planer) + Bibliografia + Fact-checking -->
         <div class="lg:col-span-7 space-y-6">
+
+          <!-- KIERUNEK ROZWOJU PO HACKATHONIE (ETAP ROZWOJU 2027) -->
+          <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-3xl border border-slate-800 p-6 sm:p-7 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full">
+                🚀 Kierunek rozwoju (po hackathonie)
+              </span>
+              <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 px-3 py-1 rounded-full">
+                Etap rozwoju 2027
+              </span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">
+              Moduł porównywania substancji czynnych i tańszych zamienników
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              Podczas hackathonu oddzieliliśmy komercyjny „Planer Zakupów” z filtrami sieci handlowych od głównego paska nawigacji, aby nie konkurował z rdzeniem popularyzacji nauki. W etapie wdrożeniowym <strong>2027</strong> moduł ten rozwijamy jako <strong>naukową porównywarkę cząsteczek aktywnych</strong> – pokazującą, kiedy tańszy odpowiednik zawiera dokładnie ten sam związek chemiczny i dawkę co droższy produkt markowy:
+            </p>
+
+            <!-- Interaktywny mini-moduł porównywania substancji czynnych (3 przykłady chemiczne) -->
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-2.5">
+                Kliknij cząsteczkę, aby porównać mechanizm substancji czynnej:
+              </div>
+              <div id="roadmap-substance-tabs" class="flex flex-wrap gap-2 mb-3.5">
+                <button type="button" data-substance-id="paracetamol" class="roadmap-sub-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
+                  💊 Paracetamol 500 mg
+                </button>
+                <button type="button" data-substance-id="niacynamid" class="roadmap-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20">
+                  ✨ Niacynamid (Wit. B3)
+                </button>
+                <button type="button" data-substance-id="mleczan-mg" class="roadmap-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20">
+                  🧪 Mleczan magnezu + B6
+                </button>
+              </div>
+
+              <div id="roadmap-substance-card" class="bg-slate-950/70 rounded-xl p-4 border border-white/10 text-xs sm:text-sm">
+                <!-- Wypełniane dynamicznie przez app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Bibliografia naukowa i prawna -->
           <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
               Rzetelność merytoryczna
             </span>
-            <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Źródła naukowe, prawne i normy</h1>
+            <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Źródła naukowe, rejestry i akty prawne</h1>
             <p class="text-sm text-slate-600 mb-6">
-              Wszystkie analizy w Rentgenie Etykiety oraz odpowiedzi w Quizie opierają się na obowiązujących aktach prawnych UE/RP, opiniach EFSA i standardach jakości.
+              Wszystkie analizy w Rentgenie, Skanerze oraz odpowiedzi w Quizie odsyłają bezpośrednio do oficjalnych baz danych, recenzowanych przeglądów i aktów prawnych UE/RP.
             </p>
 
             <div class="space-y-4">
               <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200/80">
-                <h2 class="text-sm font-extrabold text-sky-900 uppercase tracking-wide mb-2">🧪 Chemia, toksykologia i żywienie</h2>
+                <h2 class="text-sm font-extrabold text-sky-900 uppercase tracking-wide mb-2">🧪 Chemia, farmakologia i żywienie</h2>
                 <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
-                  <li><strong>EFSA</strong> (Europejski Urząd ds. Bezpieczeństwa Żywności) – oceny bezpieczeństwa dodatków do żywności (wykaz E) i oświadczeń zdrowotnych.</li>
-                  <li><strong>Baza CosIng</strong> Komisji Europejskiej – wykaz substancji i składników kosmetycznych (INCI).</li>
-                  <li><strong>NCEŻ</strong> (Narodowe Centrum Edukacji Żywieniowej, NIZP PZH-PIB) – zalecenia czytania etykiet i analizy cukrów prostych.</li>
-                  <li>Zasada dawki (toksykologia) oraz podstawy fizjologii gospodarki kwasowo-zasadowej człowieka.</li>
+                  <li><a href="https://www.efsa.europa.eu/en/topics/topic/food-additives" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-800 hover:underline">EFSA (Dodatki do żywności E) ↗</a> – oceny bezpieczeństwa kwasu askorbinowego (E300), kwasu cytrynowego (E330) i pektyn (E440).</li>
+                  <li><a href="https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-800 hover:underline">Baza CosIng Komisji Europejskiej ↗</a> – oficjalny słownik składników kosmetycznych INCI i ich funkcji chemicznych.</li>
+                  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6298677/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-800 hover:underline">Przeglądy farmakologiczne (PubMed Central) ↗</a> – biodostępność organicznych soli magnezu i rola pirydoksyny (wit. B6) w transporcie komórkowym.</li>
+                  <li><a href="https://ncez.pzh.gov.pl/abc-zywienia/zasady-zdrowego-zywienia/jak-czytac-etykiety-produktow-spozywczych/" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-800 hover:underline">NCEŻ (NIZP PZH-PIB) ↗</a> – indeks glikemiczny cukrów prostych i czytanie tabel żywieniowych.</li>
                 </ul>
               </div>
 
               <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80">
-                <h2 class="text-sm font-extrabold text-indigo-900 uppercase tracking-wide mb-2">⚖️ Prawo konsumenckie, żywnościowe i kosmetyczne</h2>
+                <h2 class="text-sm font-extrabold text-indigo-900 uppercase tracking-wide mb-2">⚖️ Prawo farmaceutyczne, żywnościowe i konsumenckie</h2>
                 <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
-                  <li><strong>Rozporządzenie (UE) nr 1169/2011</strong> w sprawie przekazywania konsumentom informacji na temat żywności (kolejność składników, tabela na 100 g).</li>
-                  <li><strong>Rozporządzenie (WE) nr 1924/2006</strong> w sprawie oświadczeń żywieniowych i zdrowotnych („bez dodatku cukru”, „light”).</li>
-                  <li><strong>Rozporządzenie (WE) nr 1223/2009</strong> i <strong>(UE) nr 655/2013</strong> – wspólne kryteria uzasadniania oświadczeń w kosmetykach (zakaz dyskredytowania legalnych składników).</li>
-                  <li><strong>Dyrektywa (UE) 2024/825</strong> – wzmocnienie pozycji konsumentów w procesie transformacji ekologicznej (zakaz niezweryfikowanego <em>greenwashingu</em> i własnych eko-znaczków).</li>
-                  <li><strong>Ustawa o bezpieczeństwie żywności i żywienia</strong> (status suplementów diety i rejestr GIS) oraz <strong>Rekomendacje Prezesa UOKiK</strong> ws. oznaczania treści reklamowych przez influencerów.</li>
+                  <li><a href="https://rejestry.ezdrowie.gov.pl/rpl/search/public" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rejestr Produktów Leczniczych (URPL) ↗</a> oraz <a href="https://powiadomienia.gis.gov.pl/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rejestr powiadomień GIS ↗</a>.</li>
+                  <li><a href="https://eur-lex.europa.eu/eli/reg/2011/1169/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rozporządzenie (UE) nr 1169/2011 ↗</a> oraz <a href="https://eur-lex.europa.eu/eli/reg/2006/1924/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rozporządzenie (WE) nr 1924/2006 ↗</a>.</li>
+                  <li><a href="https://eur-lex.europa.eu/eli/reg/2009/1223/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rozporządzenie (WE) nr 1223/2009 ↗</a> i <a href="https://eur-lex.europa.eu/eli/reg/2013/655/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">(UE) nr 655/2013 ↗</a> – skład INCI i kryteria oświadczeń kosmetycznych.</li>
+                  <li><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Dyrektywa (UE) 2024/825 ↗</a> (zakaz niezweryfikowanych eko-znaczków) oraz <a href="https://rekomendacje.uokik.gov.pl/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-800 hover:underline">Rekomendacje Prezesa UOKiK ↗</a>.</li>
                 </ul>
               </div>
 
               <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80">
-                <h2 class="text-sm font-extrabold text-amber-900 uppercase tracking-wide mb-2">🏅 Zarządzanie jakością i psychologia opakowań</h2>
+                <h2 class="text-sm font-extrabold text-amber-900 uppercase tracking-wide mb-2">🏅 Certyfikacja jakości i psychologia percepcji</h2>
                 <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
-                  <li><strong>Rozporządzenie (UE) 2018/848</strong> – oficjalny znak produkcji ekologicznej UE (Euroliść + kod jednostki certyfikującej).</li>
-                  <li>Standardy certyfikacji <strong>EU Ecolabel</strong>, <strong>COSMOS</strong>, Godło Promocyjne <strong>Teraz Polska</strong> oraz normy <strong>ISO 14024</strong> (etykietowanie środowiskowe typu I).</li>
-                  <li>Badania nad efektem <em>health halo</em>, <em>green-cueing</em> oraz <em>science-washingiem</em> w projektowaniu opakowań.</li>
+                  <li><a href="https://eur-lex.europa.eu/eli/reg/2018/848/oj?locale=pl" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">Rozporządzenie (UE) 2018/848 (Euroliść) ↗</a> i wykaz jednostek <a href="https://www.gov.pl/web/ijhars/jednostki-certyfikujace" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">IJHARS (PL-EKO) ↗</a>.</li>
+                  <li>Bazy certyfikatów: <a href="https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">EU Ecolabel (ISO 14024) ↗</a>, <a href="https://www.cosmos-standard.org/en/databases/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">COSMOS ↗</a> oraz <a href="https://terazpolska.pl/pl/laureaci" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">Teraz Polska ↗</a>.</li>
+                  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7400846/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-900 hover:underline">Badania nad efektem health halo i green-cueing (PMC) ↗</a>.</li>
                 </ul>
               </div>
             </div>
           </div>
 
-          <!-- Nowa sekcja: Polecane serwisy fact-checkingowe -->
+          <!-- Polecane serwisy fact-checkingowe -->
           <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-2">
               Weryfikacja informacji w sieci
             </span>
             <h2 class="text-xl font-extrabold text-slate-900 mb-1.5">Polecane portale fact-checkingowe</h2>
-            <p class="text-sm text-slate-600 mb-5">
-              Chcesz samodzielnie sprawdzić viralowy wpis o zdrowiu, diecie lub nauce? Korzystaj ze sprawdzonych, niezależnych organizacji fact-checkingowych:
+            <p class="text-sm text-slate-600 mb-4">
+              Chcesz samodzielnie zweryfikować viralowy film o „cudownym suplemencie” lub diecie? Sprawdź niezależne redakcje:
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <a href="https://factcheck.afp.com/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all block">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-extrabold text-slate-900 group-hover:text-indigo-700">AFP Fact Check</span>
-                  <span class="text-xs font-bold text-indigo-600">↗</span>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Międzynarodowy dział weryfikacji faktów agencji AFP (w tym weryfikacje w języku polskim dotyczące zdrowia i nauki).</p>
-                <span class="inline-block mt-2 text-[11px] font-semibold text-indigo-700">factcheck.afp.com</span>
-              </a>
-
               <a href="https://demagog.org.pl/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all block">
                 <div class="flex items-center justify-between mb-1">
                   <span class="font-extrabold text-slate-900 group-hover:text-emerald-700">Demagog</span>
                   <span class="text-xs font-bold text-emerald-600">↗</span>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Pierwsza organizacja fact-checkingowa w Polsce – rzetelne analizy mitów zdrowotnych, klimatycznych i medialnych.</p>
-                <span class="inline-block mt-2 text-[11px] font-semibold text-emerald-700">demagog.org.pl</span>
+                <p class="text-xs text-slate-600 leading-relaxed">Polska organizacja fact-checkingowa – weryfikacje mitów zdrowotnych, żywieniowych i naukowych.</p>
               </a>
 
-              <a href="https://www.factcheck.org/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 transition-all block">
+              <a href="https://factcheck.afp.com/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all block">
                 <div class="flex items-center justify-between mb-1">
-                  <span class="font-extrabold text-slate-900 group-hover:text-sky-700">FactCheck.org</span>
+                  <span class="font-extrabold text-slate-900 group-hover:text-indigo-700">AFP Fact Check</span>
+                  <span class="text-xs font-bold text-indigo-600">↗</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">Międzynarodowy zespół weryfikacji faktów agencji AFP (w tym serwis Sprawdzam AFP po polsku).</p>
+              </a>
+
+              <a href="https://www.factcheck.org/scicheck/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 transition-all block">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-extrabold text-slate-900 group-hover:text-sky-700">FactCheck.org (SciCheck)</span>
                   <span class="text-xs font-bold text-sky-600">↗</span>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Projekt Annenberg Public Policy Center – zawiera ceniony dział <em>SciCheck</em> poświęcony rzetelności danych naukowych.</p>
-                <span class="inline-block mt-2 text-[11px] font-semibold text-sky-700">factcheck.org</span>
+                <p class="text-xs text-slate-600 leading-relaxed">Sekcja SciCheck poświęcona rzetelności badań biomedycznych i głośnych tez zdrowotnych.</p>
               </a>
 
               <a href="https://www.snopes.com/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition-all block">
@@ -1042,101 +1004,127 @@
                   <span class="font-extrabold text-slate-900 group-hover:text-amber-700">Snopes</span>
                   <span class="text-xs font-bold text-amber-600">↗</span>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Jeden z najstarszych globalnych serwisów weryfikujących mity internetowe, łańcuszki i sensacyjne doniesienia.</p>
-                <span class="inline-block mt-2 text-[11px] font-semibold text-amber-700">snopes.com</span>
+                <p class="text-xs text-slate-600 leading-relaxed">Archiwum weryfikacji miejskich legend, łańcuszków internetowych i pseudonaukowych reklam.</p>
               </a>
             </div>
           </div>
 
           <!-- Nota metodologiczna i prawna -->
           <div class="bg-slate-900 text-slate-200 rounded-3xl p-6 shadow-sm">
-            <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-400 mb-2">⚖️ Nota prawna i zasada neutralności ocen</h2>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-400 mb-2">⚖️ Nota metodologiczna i prawna</h2>
             <p class="text-xs sm:text-sm leading-relaxed text-slate-300">
-              Aplikacja ma charakter wyłącznie edukacyjny i popularyzatorski. Wszystkie nazwy marek i etykiety w modułach Rentgena, Skanera oraz Planera są przykładami modelowymi, a opisy przedstawiają w sposób wyważony zarówno <strong>plusy</strong>, jak i <strong>kwestie wymagające uwagi konsumenta</strong> w świetle przepisów prawa i wiedzy naukowej. Informacje o lekach mają charakter poglądowy i nie zastępują lektury oficjalnej ulotki ani konsultacji z lekarzem lub farmaceutą.
+              Projekt ma charakter wyłącznie edukacyjny i popularyzatorski. Wszystkie nazwy handlowe i makiety opakowań w Rentgenie oraz Skanerze są przykładami modelowymi ilustrującymi mechanizmy naukowe i prawne. Informacje o lekach nie zastępują lektury oficjalnej ulotki ani konsultacji z lekarzem lub farmaceutą.
             </p>
           </div>
         </div>
 
-        <!-- Prawa kolumna: Zespół 2 + Mikro-ankieta testowa na Forum -->
+        <!-- PRAWA KOLUMNA: Mini-test wiedzy PRZED i PO (Miernik SMART) + Zespół 2 -->
         <div class="lg:col-span-5 space-y-6">
+
+          <!-- WBUDOWANY MINI-TEST „PRZED I PO” (Miernik skuteczności SMART) -->
+          <div id="smart-prepost-card" class="bg-white rounded-3xl border-2 border-indigo-200 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-900">
+                📊 Miernik SMART · Dowód skuteczności
+              </span>
+              <button id="prepost-reset-current-btn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600">
+                Nowy pomiar
+              </button>
+            </div>
+
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Mini-test wiedzy „Przed i Po” (3 pytania)</h2>
+            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+              Ten sam 3-pytaniowy zestaw kontrolny klikany <strong>przed przejściem przez Rentgen</strong> oraz <strong>po nim</strong> – automatycznie wylicza przyrost wiedzy naukowej.
+            </p>
+
+            <!-- Przełącznik fazy: PRZED vs PO -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mb-4">
+              <button type="button" data-prepost-phase="pre" class="prepost-phase-btn py-2 px-3 rounded-xl text-xs font-extrabold transition-all">
+                1. Pomiar PRZED <span id="prepost-pre-pill" class="ml-1 opacity-80"></span>
+              </button>
+              <button type="button" data-prepost-phase="post" class="prepost-phase-btn py-2 px-3 rounded-xl text-xs font-extrabold transition-all">
+                2. Pomiar PO <span id="prepost-post-pill" class="ml-1 opacity-80"></span>
+              </button>
+            </div>
+
+            <!-- Automatycznie wyliczona różnica wyników (widoczna po wykonaniu Przed i Po) -->
+            <div id="prepost-delta-banner" class="hidden mb-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center animate-fade-in">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Zmierzony efekt edukacyjny</div>
+              <div id="prepost-delta-headline" class="text-base sm:text-lg font-black text-emerald-950 mt-0.5"></div>
+              <p id="prepost-delta-sub" class="text-xs text-emerald-800 mt-1"></p>
+              <button id="prepost-save-tester-btn" type="button" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">
+                ✓ Zapisz wynik testera do dziennika badań
+              </button>
+            </div>
+
+            <!-- Formularz 3 pytań kontrolnych (generowany przez app.js) -->
+            <div id="prepost-questions-container" class="space-y-3.5"></div>
+
+            <!-- Przycisk zatwierdzenia wybranej fazy -->
+            <div class="mt-4">
+              <button id="prepost-submit-btn" type="button" class="w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm">
+                Zapisz wynik PRZED (3 pytania)
+              </button>
+            </div>
+
+            <!-- Dziennik wyników testerów (np. testy na znajomych przed 7 grudnia) -->
+            <div id="prepost-log-box" class="mt-5 pt-4 border-t border-slate-200 hidden">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-extrabold text-slate-700">Dziennik testerów (<span id="prepost-log-count">0</span> os.):</span>
+                <span id="prepost-log-avg" class="font-bold text-emerald-700"></span>
+              </div>
+              <ul id="prepost-log-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-slate-600"></ul>
+            </div>
+          </div>
+
+          <!-- Zespół 2 – Interdyscyplinarny skład -->
           <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Hackathon PopLab · KRD PLUS</span>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">Zespół 2 – Interdyscyplinarny skład</h2>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">Zespół 2 – Weryfikacja ekspercka warstw</h2>
 
             <div class="space-y-3 text-sm">
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-bold flex items-center justify-center shrink-0">🎨</span>
-                <div>
-                  <div class="font-bold text-slate-900">Karolina Peek</div>
-                  <div class="text-xs text-slate-600">Akademia Humanistyczno-Ekonomiczna w Łodzi · Sztuki plastyczne i konserwacja dzieł sztuki</div>
-                </div>
-              </div>
-
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-sky-50/50 border border-sky-200/70">
                 <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-bold flex items-center justify-center shrink-0">🧪</span>
                 <div>
                   <div class="font-bold text-slate-900">Inga Werecka</div>
-                  <div class="text-xs text-slate-600">Politechnika Gdańska · Nauki chemiczne</div>
+                  <div class="text-xs text-slate-600">Politechnika Gdańska · Nauki chemiczne (warstwa Chemii, słowniczek i interakcje)</div>
                 </div>
               </div>
 
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">🏅</span>
-                <div>
-                  <div class="font-bold text-slate-900">Maria Pilarczyk</div>
-                  <div class="text-xs text-slate-600">Politechnika Częstochowska · Nauki o zarządzaniu i jakości</div>
-                </div>
-              </div>
-
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-indigo-50/50 border border-indigo-200/70">
                 <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0">⚖️</span>
                 <div>
                   <div class="font-bold text-slate-900">Jagoda Szemberska</div>
-                  <div class="text-xs text-slate-600">Uniwersytet im. Adama Mickiewicza w Poznaniu · Nauki prawne</div>
+                  <div class="text-xs text-slate-600">Uniwersytet im. Adama Mickiewicza w Poznaniu · Nauki prawne (warstwa Prawa)</div>
                 </div>
               </div>
 
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-indigo-50/50 border border-indigo-200/70">
                 <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0">⚖️</span>
                 <div>
                   <div class="font-bold text-slate-900">Jakub Sawicki</div>
-                  <div class="text-xs text-slate-600">Uniwersytet im. Adama Mickiewicza w Poznaniu · Nauki prawne</div>
+                  <div class="text-xs text-slate-600">Uniwersytet im. Adama Mickiewicza w Poznaniu · Nauki prawne (warstwa Prawa i architektura aplikacji)</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-amber-50/50 border border-amber-200/70">
+                <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0">🏅</span>
+                <div>
+                  <div class="font-bold text-slate-900">Maria Pilarczyk</div>
+                  <div class="text-xs text-slate-600">Politechnika Częstochowska · Nauki o zarządzaniu i jakości (warstwa Jakości i certyfikacji)</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-rose-50/50 border border-rose-200/70">
+                <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-bold flex items-center justify-center shrink-0">🎨</span>
+                <div>
+                  <div class="font-bold text-slate-900">Karolina Peek</div>
+                  <div class="text-xs text-slate-600">Akademia Humanistyczno-Ekonomiczna w Łodzi · Sztuki plastyczne i konserwacja dzieł sztuki (warstwa Grafiki)</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Mikro-ankieta testowa na Forum w Szklarskiej Porębie -->
-          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2">Test na Forum (Kanwa 7)</span>
-            <h3 class="text-lg font-extrabold text-slate-900 mb-1">Oceń prototyp w 15 sekund</h3>
-            <p class="text-xs text-slate-600 mb-4">Zbieramy opinie testerów, aby dopracować narzędzie przed finałem.</p>
-
-            <form id="forum-feedback-form" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Czy wyjaśnienia były zrozumiałe?</label>
-                <div id="rating-stars" class="flex items-center gap-1.5">
-                  <button type="button" data-star="1" class="star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-100 hover:text-amber-500 text-lg font-bold transition-colors">★</button>
-                  <button type="button" data-star="2" class="star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-100 hover:text-amber-500 text-lg font-bold transition-colors">★</button>
-                  <button type="button" data-star="3" class="star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-100 hover:text-amber-500 text-lg font-bold transition-colors">★</button>
-                  <button type="button" data-star="4" class="star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-100 hover:text-amber-500 text-lg font-bold transition-colors">★</button>
-                  <button type="button" data-star="5" class="star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-100 hover:text-amber-500 text-lg font-bold transition-colors">★</button>
-                </div>
-              </div>
-              <div>
-                <label for="feedback-note" class="block text-xs font-bold text-slate-700 mb-1">Który mit zaskoczył Cię najbardziej / co poprawić?</label>
-                <textarea id="feedback-note" rows="2" placeholder="Np. zaskoczył mnie mus z E300..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
-                Zapisz opinię testera
-              </button>
-            </form>
-
-            <div id="saved-feedback-list" class="mt-4 pt-3 border-t border-slate-200 hidden">
-              <div class="text-xs font-bold text-slate-500 mb-2">Zapisane opinie w tej przeglądarce (<span id="feedback-count">0</span>):</div>
-              <ul id="feedback-items" class="space-y-1.5 max-h-32 overflow-y-auto text-xs text-slate-600"></ul>
-            </div>
-          </div>
         </div>
 
       </div>
@@ -1145,10 +1133,10 @@
   </main>
 
   <!-- Stopka -->
-  <footer class="border-t border-slate-200 bg-white mt-auto py-5 no-print">
+  <footer class="border-t border-slate-200 bg-white mt-auto py-4 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div><strong>Etykieta bez ściemy</strong> · Prototyp Zespołu 2 na Hackathon PopLab (KRD PLUS)</div>
-      <div>Oceny mają charakter neutralny i edukacyjny (Plusy / Na co zwrócić uwagę). Prezentowane marki są fikcyjne.</div>
+      <div><strong>Etykieta bez ściemy</strong> · Zespół 2 na Hackathon PopLab (KRD PLUS)</div>
+      <div>E300 to witamina C, a suplement to nie lek – popularyzacja nauki o składzie, prawie i certyfikatach.</div>
     </div>
   </footer>
 
@@ -1157,7 +1145,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-fade-in">
       <h3 id="reset-modal-title" class="text-lg font-extrabold text-slate-900">Zresetować zapisany postęp?</h3>
       <p class="text-sm text-slate-600 mt-2">
-        Usunie to Twoje dotychczasowe decyzje w Rentgenie Etykiety oraz najlepszy wynik w Quizie zapisane w tej przeglądarce.
+        Usunie to Twoje decyzje w Rentgenie Etykiety, wynik w Quizie oraz bieżący pomiar w teście Przed/Po zapisane w tej przeglądarce.
       </p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
         <button id="cancel-reset-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">

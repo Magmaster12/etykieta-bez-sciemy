@@ -1,26 +1,27 @@
 /* =========================================================================
-   ETYKIETA BEZ ŚCIEMY – Baza danych i logika aplikacji (app.js)
+   ETYKIETA BEZ ŚCIEMY – Baza wiedzy naukowej i silnik aplikacji (app.js)
    Struktura pliku:
-     1. Konfiguracja warstw i baza 5 produktów (Rentgen Etykiety)
-     2. Baza 12 pytań quizowych z 3 kategorii (Sprawdź się!)
-     3. Autorskie makiety SVG produktów (gotowe do podmiany na PNG Karoliny)
-     4. Zarządzanie stanem i zapisem w localStorage
-     5. Narzędzia interfejsu (toasty, przełączanie zakładek, liczniki)
-     6. Silnik modułu 1: Rentgen Etykiety
-     7. Silnik modułu 2: Quiz „Sprawdź się!”
-     8. Generator Ściągawki PNG (HTML5 Canvas), kopiowanie i ankieta Forum
-     9. Inicjalizacja aplikacji (DOMContentLoaded)
+     1. Konfiguracja 4 warstw (z podpisami weryfikacji eksperckiej) i 6 produktów Rentgena
+        (w tym: Słowniczek bez żargonu, Interakcje związków, Tańsze zamienniki i klikalne źródła)
+     2. Baza danych Modułu 2: Skaner Leków (ChPL vs Suplement) i Certyfikatów (Rejestry)
+     3. Baza 12 pytań Quizu „Sprawdź się!” (krótkie puenty naukowe w stylu Duolingo + źródła)
+     4. Baza 3 pytań kontrolnych „Przed i Po” (Miernik SMART) oraz Kierunku rozwoju 2027
+     5. Makiety opakowań SVG
+     6. Zarządzanie stanem (localStorage) i nawigacja 4-krokowa
+     7. Silniki widoków: Rentgen, Skaner, Quiz, Ściągawka PNG, Test Przed/Po i Etap 2027
+     8. Inicjalizacja aplikacji (DOMContentLoaded)
    ========================================================================= */
 
 'use strict';
 
 /* =========================================================================
-   1. KONFIGURACJA WARSTW I BAZA 5 PRODUKTÓW
+   1. KONFIGURACJA 4 WARSTW (Z PODPISAMI WERYFIKACJI EKSPERCKIEJ)
    ========================================================================= */
 const LAYER_META = {
   chemia: {
     label: 'Chemia',
     icon: '🧪',
+    verifiedBy: 'Zweryfikowano: Inga Werecka – nauki chemiczne',
     pinBg: 'bg-sky-600',
     pinBorder: 'border-sky-200',
     activeTab: 'bg-sky-600 text-white border-sky-600 shadow-sm',
@@ -31,6 +32,7 @@ const LAYER_META = {
   prawo: {
     label: 'Prawo',
     icon: '⚖️',
+    verifiedBy: 'Zweryfikowano: Jakub Sawicki i Jagoda Szemberska – nauki prawne',
     pinBg: 'bg-indigo-600',
     pinBorder: 'border-indigo-200',
     activeTab: 'bg-indigo-600 text-white border-indigo-600 shadow-sm',
@@ -41,6 +43,7 @@ const LAYER_META = {
   jakosc: {
     label: 'Jakość',
     icon: '🏅',
+    verifiedBy: 'Zweryfikowano: Maria Pilarczyk – zarządzanie i jakość',
     pinBg: 'bg-amber-500',
     pinBorder: 'border-amber-200',
     activeTab: 'bg-amber-500 text-white border-amber-500 shadow-sm',
@@ -51,6 +54,7 @@ const LAYER_META = {
   grafika: {
     label: 'Grafika',
     icon: '🎨',
+    verifiedBy: 'Zweryfikowano: Karolina Peek – sztuki plastyczne',
     pinBg: 'bg-rose-600',
     pinBorder: 'border-rose-200',
     activeTab: 'bg-rose-600 text-white border-rose-600 shadow-sm',
@@ -60,52 +64,100 @@ const LAYER_META = {
   }
 };
 
+const CATEGORY_RULE_HINTS = {
+  all: 'Wybierz przykład poniżej – każdy pokazuje inny mechanizm chemiczny, prawny i percepcyjny.',
+  leki: '💊 Zasada: Lek (URPL/GIF) wymaga badań skuteczności i kontroli dawki przed wejściem na rynek.',
+  suplementy: '🧴 Zasada: Suplement diety to prawnie żywność (GIS) – uzupełnia dietę, ale nie leczy chorób.',
+  kosmetyki: '✨ Zasada: Lista INCI szereguje składniki malejąco (>1%), ale nie podaje ich dokładnych stężeń.',
+  zywnosc: '🥗 Zasada: Porównuj cukry i energię na 100 g, a symbole E oceniaj po konkretnej cząsteczce.'
+};
+
+/* =========================================================================
+   1B. BAZA 6 PRODUKTÓW W RENTGENIE ETYKIETY (z pełną chemią bez żargonu)
+   ========================================================================= */
 const PRODUCTS = [
   {
     id: 'magnelek-b6',
     mainCategory: 'leki',
-    shortName: 'MagneLek B6 (Lek)',
-    name: 'MagneLek B6 100 mg – Produkt leczniczy (OTC)',
+    shortName: 'MagneLek B6',
+    name: 'MagneLek B6 – Produkt leczniczy (OTC)',
     category: '💊 Lek (Produkt leczniczy OTC)',
+    scientificPrinciple: 'Biodostępność zależy od formy chemicznej soli (organiczny mleczan vs tlenek), a status leku gwarantuje przebadaną dawkę jonów Mg²⁺.',
     verdict: 'kupuje',
-    teaser: 'Porównujesz magnez w aptece. Na prostym pudełku widnieje wyraźny napis „Produkt leczniczy”, numer pozwolenia URPL oraz konkretna dawka dobrze przyswajalnego mleczanu magnezu. Jak oceniasz to oznaczenie?',
-    verdictHeadlineKupuje: 'Trafna ocena! To przykład transparentnie oznaczonego produktu leczniczego.',
-    verdictHeadlineSciema: 'Warto przyjrzeć się bliżej – to produkt o wysokim standardzie kontroli (Lek OTC).',
-    verdictSummary: 'Status produktu leczniczego oznacza potwierdzoną badaniami jakość i skuteczność oraz nadzór GIF/URPL. Mimo to każdy lek wymaga przestrzegania dawkowania i przeciwwskazań z ulotki.',
+    teaser: 'Porównujesz magnez w aptece. Na prostym pudełku widnieje napis „Produkt leczniczy”, numer pozwolenia URPL oraz konkretna dawka jonów Mg²⁺ z mleczanu magnezu i witaminy B6. Jak oceniasz rzetelność tej etykiety?',
+    verdictHeadlineKupuje: 'Trafna ocena! To wzorcowo oznaczony produkt leczniczy o wysokiej biodostępności.',
+    verdictHeadlineSciema: 'Warto przyjrzeć się bliżej – to lek OTC podlegający rygorystycznej kontroli farmaceutycznej.',
+    verdictSummary: 'Status produktu leczniczego oznacza potwierdzoną badaniami dawkę i rozpuszczalność tabletki oraz stały nadzór GIF/URPL. Jednocześnie, jak każdy lek, wymaga przestrzegania dawkowania i przeciwwskazań z ulotki.',
     pros: [
-      'Status produktu leczniczego (OTC) – potwierdzona zawartość substancji czynnej i kontrola jakości GMP.',
-      'Organiczna, lepiej przyswajalna sól (mleczan magnezu) z jasno podaną dawką jonów Mg²⁺.',
-      'Czytelna informacja o temperaturze przechowywania (poniżej 25°C) oraz pełna ulotka.'
+      'Status produktu leczniczego (OTC) – gwarantowana zawartość substancji czynnej w każdej serii (standard GMP).',
+      'Dobrze rozpuszczalna organiczna sól (magnezu mleczan dwuwodny) z jasno podaną masą samych jonów Mg²⁺ (48 mg).',
+      'Dodatek pirydoksyny (witaminy B6) realnie wspierający transport jonów magnezu do komórek.'
     ],
     cons: [
-      'Wymaga przestrzegania przeciwwskazań (np. ciężka niewydolność nerek) i nie powinien być stosowany „na zapas” bez potrzeby.',
-      'Bywa droższy w przeliczeniu na opakowanie niż podstawowe suplementy z tlenkiem magnezu.'
+      'Wymaga sprawdzenia przeciwwskazań (m.in. ciężka niewydolność nerek) i zachowania odstępu od niektórych antybiotyków.',
+      'Dla pełnej dawki terapeutycznej wymaga przyjmowania kilku tabletek w dawkach podzielonych.'
     ],
     layers: {
       chemia: {
         x: 50, y: 54,
-        title: 'Organiczna sól magnezu i precyzyjna dawka jonów',
-        text: 'Mleczan lub cytrynian magnezu charakteryzują się wyższą biodostępnością niż tani tlenek magnezu. Etykieta wyraźnie odróżnia masę całej soli od realnej dawki jonów magnezu (Mg²⁺).',
-        source: 'Charakterystyka Produktu Leczniczego (ChPL); farmakologia kliniczna'
+        title: 'Organiczna sól (mleczan) vs słabo przyswajalny tlenek magnezu',
+        text: 'Magnezu mleczan dwuwodny to sól organiczna dobrze rozpuszczalna w wodzie, dzięki czemu uwalnia wolne jony Mg²⁺ znacznie skuteczniej niż tani nieorganiczny tlenek magnezu (wchłaniany zaledwie w ok. 4%). Etykieta uczciwie rozdziela masę całej soli (500 mg) od realnej dawki samych jonów magnezu (48 mg Mg²⁺).',
+        sourceSummary: 'Przeglądy farmakologiczne potwierdzają, że organiczne sole magnezu (mleczan, cytrynian) osiągają istotnie wyższą biodostępność w jelicie cienkim niż nieorganiczny tlenek magnezu.',
+        sourceLabel: 'Przegląd biodostępności soli magnezu (PubMed Central)',
+        sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6683096/'
       },
       prawo: {
         x: 50, y: 80,
-        title: 'Status Produktu Leczniczego (URPL / GIF)',
-        text: 'Przed dopuszczeniem do sprzedaży lek musi przejść procedurę rejestracji w URPL, udowodnić jakość, bezpieczeństwo i skuteczność, a każda seria podlega nadzorowi Głównego Inspektoratu Farmaceutycznego.',
-        source: 'Ustawa – Prawo farmaceutyczne; Rejestr Produktów Leczniczych'
+        title: 'Status Produktu Leczniczego i rejestracja w URPL',
+        text: 'Zanim lek trafi na półkę, producent musi złożyć dokumentację badań jakościowych i klinicznych w Urzędzie Rejestracji Produktów Leczniczych (URPL). Każda seria może zostać skontrolowana i wstrzymana przez Główny Inspektorat Farmaceutyczny (GIF).',
+        sourceSummary: 'Oficjalny rejestr rządowy pozwala po nazwie lub numerze pozwolenia pobrać ulotkę i Charakterystykę Produktu Leczniczego (ChPL) każdego dopuszczonego w Polsce leku.',
+        sourceLabel: 'Rejestr Produktów Leczniczych (URPL / e-Zdrowie)',
+        sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
       },
       jakosc: {
         x: 74, y: 26,
-        title: 'Standard wytwarzania GMP i warunki przechowywania',
-        text: 'Produkcja leków odbywa się w rygorystycznym standardzie GMP (Good Manufacturing Practice). Opakowanie podaje dokładną temperaturę przechowywania (do 25°C), co gwarantuje stabilność substancji czynnej.',
-        source: 'Wymagania Dobrej Praktyki Wytwarzania (GMP)'
+        title: 'Rygor wytwarzania GMP i stabilność temperaturowa',
+        text: 'Leki produkuje się w systemie GMP (Dobra Praktyka Wytwarzania), który bada nie tylko brak zanieczyszczeń, ale też czas rozpadu tabletki i stabilność substancji czynnej w deklarowanej temperaturze do 25°C aż do ostatniego dnia ważności.',
+        sourceSummary: 'Nadzór GIF gwarantuje, że każda fabryka leków przechodzi regularne inspekcje laboratoryjne potwierdzające powtarzalność dawki w każdej tabletce.',
+        sourceLabel: 'Główny Inspektorat Farmaceutyczny – Nadzór GMP',
+        sourceUrl: 'https://www.gov.pl/web/gif'
       },
       grafika: {
         x: 28, y: 34,
-        title: 'Przejrzysty układ informacyjny bez haseł reklamowych',
-        text: 'Widoczna nazwa substancji czynnej, dawka, postać farmaceutyczna oraz oznaczenie „Lek OTC” bez krzykliwych sloganów i niezweryfikowanych pieczątek.',
-        source: 'Rozporządzenie MZ w sprawie wymagań dotyczących oznakowania opakowań produktu leczniczego'
+        title: 'Hierarchia informacyjna podporządkowana bezpieczeństwu',
+        text: 'Prawo farmaceutyczne narzuca czytelny zapis nazwy międzynarodowej substancji czynnej, dawki oraz postaci leku – bez krzykliwych obietnic reklamowych, gwiazdek i wymyślonych medali jakości.',
+        sourceSummary: 'Ustawa Prawo farmaceutyczne zakazuje umieszczania na opakowaniu leku elementów o charakterze promocyjnym, które mogłyby wprowadzać pacjenta w błąd.',
+        sourceLabel: 'Ustawa – Prawo farmaceutyczne (ISAP)',
+        sourceUrl: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20011261381'
       }
+    },
+    glossary: [
+      {
+        term: 'Magnezu mleczan dwuwodny (48 mg Mg²⁺)',
+        status: 'Potwierdzona wysoka przyswajalność',
+        statusTone: 'emerald',
+        plainMeaning: 'Organiczna sól kwasu mlekowego i magnezu połączona z dwiema cząsteczkami wody. Dobrze rozpuszcza się w przewodzie pokarmowym i dostarcza realnych jonów magnezu (w przeciwieństwie do słabo rozpuszczalnego tlenku magnezu w części suplementów).'
+      },
+      {
+        term: 'Pirydoksyny chlorowodorek (Witamina B6 – 5 mg)',
+        status: 'Potwierdzony kofaktor transportu',
+        statusTone: 'sky',
+        plainMeaning: 'Stabilna, rozpuszczalna w wodzie postać witaminy B6. W organizmie przekształca się w aktywny koenzym ułatwiający wnikanie jonów magnezu do wnętrza komórek.'
+      },
+      {
+        term: 'Otoczka powlekająca (np. hypromeloza)',
+        status: 'Bezpieczna substancja pomocnicza',
+        statusTone: 'slate',
+        plainMeaning: 'Obojętna farmakologicznie pochodna celulozy, która ułatwia połknięcie tabletki i chroni substancje czynne przed wilgocią z powietrza.'
+      }
+    ],
+    interactions: {
+      title: 'Witamina B6 + Jony magnezu (Mg²⁺) oraz pułapka z wapniem i antybiotykami',
+      text: 'Aktywna forma witaminy B6 (fosforan pirydoksalu) tworzy z jonami magnezu kompleksy ułatwiające ich transport przez błony komórkowe – zwiększa wchłanianie jelitowe magnezu o ok. 20–40% i zmniejsza jego ucieczkę z moczem. Uwaga na interakcję odwrotną: popijanie magnezu mlekiem (dużo wapnia) lub łączenie go z antybiotykami z grupy tetracyklin/fluorochinolonów tworzy nierozpuszczalne związki i blokuje działanie leku (zachowaj 2–3 h odstępu).'
+    },
+    cheaperEquivalent: {
+      title: 'Zasada leku generycznego – płacisz za cząsteczkę i jony, nie za reklamę TV',
+      text: 'Każdy zarejestrowany lek OTC zawierający tę samą sól organiczną i dawkę (np. 48 mg jonów Mg²⁺ z mleczanu lub 100 mg z cytrynianu + 5 mg wit. B6) działa biologicznie identycznie niezależnie od marki (~14–18 zł zamiast ~30 zł za intensywnie reklamowany odpowiednik). Ta sama zasada dotyczy leków przeciwbólowych: czysty paracetamol 500 mg za 6 zł to dokładnie ten sam związek chemiczny co znana marka za 22 zł.'
     }
   },
   {
@@ -114,45 +166,88 @@ const PRODUCTS = [
     shortName: 'Krem PureBio',
     name: 'Krem „PureBio – 100% Bez Chemii”',
     category: '✨ Kosmetyki',
+    scientificPrinciple: 'Każdy składnik (także woda i aloes) jest związkiem chemicznym, a naturalne olejki eteryczne (np. Limonene) mogą silnie uczulać mimo etykiety „eko”.',
     verdict: 'sciema',
-    teaser: 'Widzisz ten słoiczek w drogerii. Estetyczne eko-opakowanie, złota pieczątka gwarancji i hasło o całkowitym braku chemii. Jak oceniasz rzetelność komunikatów na etykiecie?',
-    verdictHeadlineSciema: 'Celna obserwacja! Na tej etykiecie kilka komunikatów wymaga krytycznej weryfikacji.',
-    verdictHeadlineKupuje: 'Warto przyjrzeć się bliżej – estetyka „eko” może odwracać uwagę od nieścisłych haseł.',
-    verdictSummary: 'Sam krem może dobrze nawilżać (zawiera masło shea), jednak hasło „100% bez chemii” jest nieścisłe naukowo i niezgodne z unijnymi wytycznymi oświadczeń kosmetycznych.',
+    teaser: 'Widzisz ten słoiczek w drogerii. Beżowo-zielone opakowanie, złota pieczątka „Eko Gwarancja” i wielki napis „100% Bez Chemii”. Na dole lista INCI z masłem shea oraz Limonene. Jak oceniasz rzetelność tych komunikatów?',
+    verdictHeadlineSciema: 'Celna obserwacja! Sam krem nawilży skórę, ale hasła na froncie wprowadzają w błąd naukowy.',
+    verdictHeadlineKupuje: 'Warto zajrzeć pod „zieloną” grafikę – hasło „100% bez chemii” przeczy podstawom nauki.',
+    verdictSummary: 'Krem opiera się na poprawnym układzie wody i masła shea, jednak slogan „100% bez chemii” wykorzystuje chemofobię, złoty medal nie jest prawdziwym certyfikatem, a naturalne zapachy mogą podrażniać wrażliwą cerę.',
     pros: [
-      'Zawiera sprawdzone emolienty nawilżające (np. masło shea – Butyrospermum Parkii Butter).',
-      'Pełna, zgodna z prawem lista składników INCI umieszczona na etykiecie.'
+      'Zawiera skuteczny emolient okluzyjny (masło shea – Butyrospermum Parkii Butter) ograniczający utratę wody z naskórka.',
+      'Zabezpieczony przed rozwojem bakterii i pleśni przebadanym konserwantem (Phenoxyethanol w dopuszczonym limicie do 1%).'
     ],
     cons: [
-      'Hasło „100% bez chemii” jest fizycznie niemożliwe i wykorzystuje lęk przed słowem chemia.',
-      'Zawiera substancje zapachowe (Parfum, Limonene), które mogą podrażniać bardzo wrażliwą cerę.',
-      'Złota pieczątka „Eko Gwarancja” jest własną grafiką bez zewnętrznej certyfikacji (np. COSMOS).'
+      'Hasło „100% bez chemii” jest fizycznie niemożliwe (woda i tłuszcze roślinne to również związki chemiczne).',
+      'Obecność kompozycji zapachowej i alergenów (Parfum, Limonene, Linalool) może wywołać alergię kontaktową u cery wrażliwej.',
+      'Złota pieczątka „Eko Gwarancja 2026” to własna grafika producenta bez audytu zewnętrznego (np. COSMOS).'
     ],
     layers: {
       chemia: {
         x: 50, y: 78,
-        title: 'Nieścisłość hasła „bez chemii” i alergeny zapachowe',
-        text: 'Wszystko, co istnieje – włącznie z wodą (Aqua), masłem shea i ekstraktem roślinnym – składa się ze związków chemicznych. Warto też zauważyć obecność naturalnych składników zapachowych (Limonene), które u części osób wrażliwych mogą powodować reakcje alergiczne.',
-        source: 'Baza CosIng Komisji Europejskiej; toksykologia kosmetyczna'
+        title: 'Mit „0% chemii” oraz naturalne alergeny zapachowe w INCI',
+        text: 'Woda (H₂O), trójglicerydy w maśle shea i polifenole roślinne to w 100% związki chemiczne. Ponadto naturalne pochodzenie nie oznacza braku alergii: obecne na końcu składu Limonene i Linalool (z olejków cytrusowych i lawendowych) należą do najczęstszych alergenów kontaktowych w kosmetykach.',
+        sourceSummary: 'Komisja Europejska w bazie CosIng klasyfikuje każdy składnik kosmetyczny wg struktury chemicznej i wymusza osobne wypisywanie 26+ potencjalnych alergenów zapachowych na etykiecie.',
+        sourceLabel: 'Baza składników kosmetycznych CosIng (Komisja Europejska)',
+        sourceUrl: 'https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en'
       },
       prawo: {
         x: 42, y: 46,
-        title: 'Kryteria unijne dla oświadczeń kosmetycznych',
-        text: 'Unijne rozporządzenie wymaga, aby oświadczenia na kosmetykach były zgodne z prawdą i nie dyskredytowały legalnych, przebadanych składników dopuszczonych do obrotu (np. dopuszczonych konserwantów).',
-        source: 'Rozporządzenie Komisji (UE) nr 655/2013; Dokument techniczny KE'
+        title: 'Unijne kryteria prawdziwości i uczciwości oświadczeń',
+        text: 'Rozporządzenie 655/2013 wymaga, aby deklaracje na kosmetykach były zgodne z prawdą i nie oczerniały bezpiecznych, legalnie dopuszczonych składników. Sugerowanie, że krem nie zawiera żadnych substancji chemicznych, narusza kryterium rzetelności przekazu.',
+        sourceSummary: 'Prawo UE zakazuje na etykietach kosmetyków haseł niemożliwych do spełnienia oraz straszenia konsumenta legalnymi, przebadanymi toksykologicznie składnikami.',
+        sourceLabel: 'Rozporządzenie Komisji (UE) nr 655/2013 (EUR-Lex)',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2013/655/oj?locale=pl'
       },
       jakosc: {
         x: 76, y: 34,
-        title: 'Znak własny a niezależny certyfikat',
-        text: 'Złota pieczątka „Eko Gwarancja 2026” nie odwołuje się do akredytowanej jednostki (jak COSMOS czy ECOCERT). Warto traktować ją jako element graficzny, a nie dowód niezależnego audytu.',
-        source: 'Standardy certyfikacji COSMOS / ISO 14024'
+        title: 'Własna „Eko Gwarancja” vs akredytowany standard COSMOS',
+        text: 'Prawdziwy certyfikat kosmetyku naturalnego (np. COSMOS Organic, ECOCERT, Natrue) zawsze podaje nazwę niezależnej jednostki audytującej i jest możliwy do sprawdzenia w publicznej bazie. Złota naklejka bez nazwy instytucji to wyłącznie dekoracja.',
+        sourceSummary: 'Publiczna wyszukiwarka standardu COSMOS pozwala w kilka sekund sprawdzić, czy dana marka faktycznie przeszła niezależny audyt surowców i fabryki.',
+        sourceLabel: 'Oficjalna baza certyfikowanych kosmetyków COSMOS',
+        sourceUrl: 'https://www.cosmos-standard.org/en/databases/'
       },
       grafika: {
         x: 24, y: 34,
-        title: 'Efekt „green-cueing” w projektowaniu opakowań',
-        text: 'Połączenie zieleni, papierowej tekstury i liścia aloesu buduje pozytywne skojarzenie z naturą, co może sprawiać, że konsument rzadziej weryfikuje skład INCI i cenę produktu.',
-        source: 'Psychologia opakowań i neuromarketing'
+        title: 'Zjawisko „green-cueing” (zielone bodźce wizualne)',
+        text: 'Zestawienie zgaszonej zieleni, faktury niebielonego papieru, drewnianej zakrętki i liścia aloesu automatycznie uruchamia skojarzenie z bezpieczeństwem i ekologią, osłabiając czujność odbiorcy przy czytaniu składu INCI.',
+        sourceSummary: 'Badania eksperymentalne pokazują, że zielona kolorystyka i eko-symbole na froncie sprawiają, iż konsumenci oceniają ten sam skład jako zdrowszy i delikatniejszy.',
+        sourceLabel: 'Przegląd badań o green-cueing i health halo (PMC)',
+        sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7400846/'
       }
+    },
+    glossary: [
+      {
+        term: 'Aqua (Woda oczyszczona – H₂O)',
+        status: 'Baza i rozpuszczalnik',
+        statusTone: 'sky',
+        plainMeaning: 'Najczystszy dowód, że kosmetyk „bez chemii” nie istnieje. Stanowi zazwyczaj 60–80% kremu i odpowiada za nawodnienie warstwy rogowej naskórka.'
+      },
+      {
+        term: 'Butyrospermum Parkii Butter (Masło shea)',
+        status: 'Potwierdzone działanie emolientowe',
+        statusTone: 'emerald',
+        plainMeaning: 'Tłuszcz roślinny bogaty w kwasy oleinowy i stearynowy. Tworzy na powierzchni skóry delikatny film ograniczający odparowywanie wody (TEWL) i zmiękcza naskórek.'
+      },
+      {
+        term: 'Phenoxyethanol (Fenoksyetanol)',
+        status: 'Przebadany konserwant (max. 1%)',
+        statusTone: 'indigo',
+        plainMeaning: 'Syntetyczny konserwant chroniący krem z wodą przed namnażaniem groźnych bakterii i grzybów po włożeniu palca do słoiczka. Bezpieczny w stężeniu do 1% wg opinii SCCS.'
+      },
+      {
+        term: 'Parfum, Limonene, Linalool',
+        status: 'Uwaga: potencjalne alergeny',
+        statusTone: 'amber',
+        plainMeaning: 'Składniki zapachowe (często pozyskiwane z naturalnych olejków cytrusowych). Nadają przyjemny zapach, ale nie pielęgnują cery i mogą wywoływać podrażnienia.'
+      }
+    ],
+    interactions: {
+      title: 'Woda/humektanty + Emolient (masło shea) oraz utlenianie Limonene na powietrzu',
+      text: 'Sama woda nałożona na twarz szybko wyparowuje; dopiero połączenie jej w emulsji z emolientem tłuszczowym (masłem shea) „zamyka” wilgoć w naskórku, dając trwałe nawilżenie. Z kolei naturalny Limonene w otwartym słoiczku reaguje z tlenem z powietrza, tworząc wodoronadtlenki – to właśnie one najłatwiej wiążą się z białkami skóry i wywołują reakcję alergiczną mimo „eko” etykiety.'
+    },
+    cheaperEquivalent: {
+      title: 'Ten sam mechanizm bariery naskórkowej i niacynamidu w połowie ceny',
+      text: 'Skóra rozpoznaje budowę cząsteczki, a nie logo i drewnianą nakrętkę. Zamiast płacić 55–70 zł za krem „PureBio”, identyczne zatrzymanie wody w naskórku (i mniejsze ryzyko alergii dzięki formule bezzapachowej) daje prosty krem drogeryjny lub apteczny z gliceryną, masłem shea, ceramidami lub niacynamidem (2–5%) za ok. 18–29 zł.'
     }
   },
   {
@@ -161,92 +256,160 @@ const PRODUCTS = [
     shortName: 'NeuroCalm Forte',
     name: 'Suplement „NeuroCalm Forte – Stop Stresowi”',
     category: '🧴 Suplementy diety',
+    scientificPrinciple: 'Suplement diety podlega prawu żywnościowemu (powiadomienie GIS), nie przechodzi badań klinicznych skuteczności i nie ma prawa obiecywać leczenia chorób.',
     verdict: 'sciema',
-    teaser: 'Widzisz to pudełko w poleceniach online z kodem rabatowym -20%. Stylistyka przypomina produkt apteczny, a na froncie obiecuje ulgę w nerwicy. Jak oceniasz przejrzystość tej etykiety?',
-    verdictHeadlineSciema: 'Dobra czujność! Warto odróżnić suplement diety od produktu leczniczego.',
-    verdictHeadlineKupuje: 'Warto sprawdzić drobny druk – mimo „aptecznego” wyglądu to nie jest lek.',
-    verdictSummary: 'Suplementy mogą stanowić uzupełnienie diety, ale w świetle prawa nie są lekami i nie mogą obiecywać leczenia schorzeń takich jak nerwica czy bezsenność.',
+    teaser: 'Widzisz to pudełko w relacji influencera z kodem -20% (bez oznaczenia #reklama). Biała szata graficzna z krzyżykiem przypomina lek i obiecuje „ulgę w nerwicy i bezsenności”. W składzie tlenek magnezu i melisa. Co sądzisz?',
+    verdictHeadlineSciema: 'Brawo za czujność! Mimo „aptecznego” wyglądu to środek spożywczy z niedozwoloną obietnicą leczenia.',
+    verdictHeadlineKupuje: 'Uwaga na efekt „pharma-look” – drobny napis na dole zdradza, że to suplement diety, a nie lek.',
+    verdictSummary: 'Suplement może uzupełniać codzienną dietę w magnez, ale prawnie jest żywnością – nie przeszedł badań klinicznych wymaganych dla leków i nie może przypisywać sobie właściwości leczenia nerwicy.',
     pros: [
-      'Zawiera znany składnik roślinny (ekstrakt z melisy) oraz magnez w wygodnej formie kapsułek.',
-      'Na opakowaniu umieszczono wymagane prawem określenie „Suplement diety”.'
+      'Zawiera łagodny surowiec roślinny (liść melisy) tradycyjnie kojarzony z relaksem.',
+      'Posiada na dole wymagane ustawowo oznaczenie nazwy rodzajowej „Suplement diety”.'
     ],
     cons: [
-      'Obietnica leczenia nerwicy i bezsenności wykracza poza dozwolony prawnie zakres oświadczeń dla żywności/suplementów.',
-      'Zastosowano tlenek magnezu o niższej przyswajalności i nie podano standaryzacji ekstraktu.',
-      'Współpraca z kodem rabatowym wymaga wyraźnego oznaczenia komercyjnego (rekomendacje UOKiK).'
+      'Obietnica leczenia nerwicy i bezsenności łamie zakaz przypisywania żywności właściwości leczniczych.',
+      'Zawiera słabo przyswajalny nieorganiczny tlenek magnezu oraz ekstrakt bez podanej standaryzacji (DER / % kwasu rozmarynowego).',
+      'Promocja kodem rabatowym bez wyraźnego oznaczenia współpracy komercyjnej narusza wytyczne UOKiK.'
     ],
     layers: {
       chemia: {
         x: 50, y: 58,
-        title: 'Forma chemiczna magnezu i brak standaryzacji',
-        text: 'Warto zwrócić uwagę na formę składnika: tlenek magnezu przyswaja się słabiej niż sole organiczne (np. cytrynian czy mleczan). Brak informacji o standaryzacji ekstraktu z melisy utrudnia ocenę realnej zawartości związków czynnych.',
-        source: 'Opinie naukowe EFSA (Europejski Urząd ds. Bezpieczeństwa Żywności)'
+        title: 'Niska rozpuszczalność tlenku magnezu i brak standaryzacji ekstraktu',
+        text: 'Tlenek magnezu (MgO) jest popularny w kapsułkach, bo zajmuje mało miejsca, ale w wodzie jest praktycznie nierozpuszczalny i bardzo słabo się wchłania. Z kolei napis „ekstrakt z melisy” bez wskaźnika DER i standaryzacji nie mówi, ile realnie związków aktywnych znajduje się w porcji.',
+        sourceSummary: 'Oceny naukowe EFSA wskazują, że działanie fizjologiczne zależy od biodostępnej dawki konkretnego związku, a nie samej obecności nazwy rośliny na pudełku.',
+        sourceLabel: 'EFSA – Oświadczenia zdrowotne i ocena składników',
+        sourceUrl: 'https://www.efsa.europa.eu/en/topics/topic/health-claims'
       },
       prawo: {
         x: 72, y: 84,
-        title: 'Suplement diety ma status żywności, nie leku',
-        text: 'Suplement diety wprowadza się do obrotu poprzez powiadomienie GIS – bez obowiązkowych badań klinicznych skuteczności wymaganych dla leków. Przepisy zabraniają przypisywania suplementom właściwości leczenia chorób.',
-        source: 'Ustawa o bezpieczeństwie żywności i żywienia; Rozporządzenie (WE) nr 1924/2006'
+        title: 'Suplement diety to prawnie żywność – wystarczy powiadomienie GIS',
+        text: 'Wprowadzenie suplementu na rynek nie wymaga przedstawienia badań klinicznych skuteczności w URPL – wystarczy elektroniczne powiadomienie Głównego Inspektora Sanitarnego (GIS). Prawo kategorycznie zabrania twierdzenia, że suplement zapobiega chorobom lub je leczy.',
+        sourceSummary: 'Ustawa o bezpieczeństwie żywności i żywienia definiuje suplement wyłącznie jako środek spożywczy uzupełniający normalną dietę i zakazuje przypisywania mu cech leku.',
+        sourceLabel: 'Ustawa o bezpieczeństwie żywności i żywienia (ISAP)',
+        sourceUrl: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20061711225'
       },
       jakosc: {
         x: 34, y: 38,
-        title: 'Hasło „Polecane przez ekspertów” bez metodologii',
-        text: 'Ogólna deklaracja bez wskazania grupy ekspertów i metodyki badania ma charakter marketingowy. W przeciwieństwie do leków (nadzór GIF), suplementy podlegają normom bezpieczeństwa żywności.',
-        source: 'Rejestr Produktów Leczniczych vs. Rejestr GIS'
+        title: 'Deklaracja „Polecane przez ekspertów” bez wskazania badań',
+        text: 'Hasło bez podania instytucji naukowej, liczebności próby i metodologii to slogan marketingowy. W rejestrze GIS sprawdzisz jedynie fakt zgłoszenia produktu do obrotu, a nie jego skuteczność terapeutyczną.',
+        sourceSummary: 'Publiczny rejestr GIS pozwala zweryfikować status zgłoszenia suplementu, lecz samo wpisanie do wykazu nie oznacza potwierdzenia działania leczniczego.',
+        sourceLabel: 'Rejestr powiadomień o suplementach diety (GIS)',
+        sourceUrl: 'https://powiadomienia.gis.gov.pl/'
       },
       grafika: {
         x: 76, y: 24,
-        title: 'Stylistyka medyczna i ekspozycja informacji',
-        text: 'Białe opakowanie, krzyżyk i nazwa „Forte” mogą sugerować status leku, podczas gdy informacja „Suplement diety” ma mniejszy kontrast. Przy zakupie z kodem rabatowym warto sprawdzić, czy polecenie jest reklamą.',
-        source: 'Analiza projektowania opakowań; Rekomendacje Prezesa UOKiK'
+        title: 'Mimikra apteczna („pharma-washing”) i kryptoreklama z kodem',
+        text: 'Czerwony krzyżyk, kliniczna biel, słowo „Forte” i mikroskopijny napis „Suplement diety” naśladują opakowania leków. Dodatkowo kod rabatowy influencera oznacza prowizję ze sprzedaży, co wymaga jasnego oznaczenia #reklama.',
+        sourceSummary: 'Rekomendacje Prezesa UOKiK jednoznacznie stwierdzają, że publikacja kodu rabatowego przynoszącego korzyść twórcy musi być czytelnie oznaczona na początku przekazu jako reklama.',
+        sourceLabel: 'Rekomendacje Prezesa UOKiK dot. influencer marketingu',
+        sourceUrl: 'https://rekomendacje.uokik.gov.pl/'
       }
+    },
+    glossary: [
+      {
+        term: 'Tlenek magnezu (MgO)',
+        status: 'Bardzo niska przyswajalność (~4%)',
+        statusTone: 'amber',
+        plainMeaning: 'Nieorganiczny związek magnezu. Choć w 100 mg proszku mieści aż 60 mg pierwiastka, organizm potrafi wchłonąć tylko znikomy ułamek tej ilości.'
+      },
+      {
+        term: 'Ekstrakt z liści melisy (niestandaryzowany)',
+        status: 'Nieznana zawartość substancji czynnej',
+        statusTone: 'amber',
+        plainMeaning: 'Wyciąg z ziela Melissa officinalis. Bez podania standaryzacji (np. na % kwasu rozmarynowego) każda partia surowca może mieć zupełnie inną moc działania.'
+      }
+    ],
+    interactions: {
+      title: 'Tlenek magnezu a kwasowość żołądka i kwas fitynowy z posiłku',
+      text: 'Aby nieorganiczny tlenek magnezu w ogóle mógł się wchłonąć, musi najpierw przereagować z silnym kwasem solnym (HCl) w żołądku do rozpuszczalnego chlorku magnezu. U osób przyjmujących leki na zgagę (inhibitory pompy protonowej) lub popijających kapsułkę przy posiłku bogatym w fityniany (otręby, płatki) jego przyswajanie spada niemal do zera.'
+    },
+    cheaperEquivalent: {
+      title: 'Lek OTC z solą organiczną + tradycyjny produkt leczniczy z melisy',
+      text: 'Zamiast suplementu z Internetu za 59 zł, wielokrotnie wyższą pewność składu i niższą cenę (~20–25 zł łącznie) daje zarejestrowany lek OTC z mleczanem/cytrynianem magnezu oraz apteczny liść melisy w statusie tradycyjnego produktu leczniczego roślinnego (~7 zł za 30 saszetek o ściśle zbadanej gramaturze suszu).'
     }
   },
   {
     id: 'baton-fitzero',
     mainCategory: 'zywnosc',
     shortName: 'Baton FitZero*',
-    name: 'Baton „FitZero* – Bez Dodatku Cukru”',
+    name: 'Baton „FitZero* – 0% Dodanego Cukru”',
     category: '🥗 Żywność (Przekąski)',
+    scientificPrinciple: 'Cukry proste z pasty daktylowej i syropów wywołują taki sam skok glukozy jak sacharoza, a kalorie porównujemy zawsze w kolumnie na 100 g.',
     verdict: 'sciema',
-    teaser: 'Szybka przekąska po treningu: na froncie „0% dodanego cukru” i „140 kcal!*”. Na odwrocie okazuje się, że 140 kcal dotyczy połowy batona, a bazą jest pasta daktylowa. Jak oceniasz czytelność przekazu?',
-    verdictHeadlineSciema: 'Słuszna uwaga! Warto zawsze porównywać kalorie i cukry w kolumnie na 100 g.',
-    verdictHeadlineKupuje: 'Warto zajrzeć na tył opakowania – kluczowa jest wielkość porcji i zawartość cukrów naturalnych.',
-    verdictSummary: 'Baton może być wygodnym źródłem szybkiej energii (np. na długiej wycieczce górskiej), ale dla osoby szukającej niskocukrowej przekąski front opakowania może być mylący.',
+    teaser: 'Przekąska przy kasie: wielki napis „0% DODANEGO CUKRU” i „TYLKO 140 kcal!*”. Na odwrocie widzisz gwiazdkę: porcja to pół batona (30 g), a w 100 g jest aż 42 g cukrów z daktyli i agawy. Jak oceniasz tę etykietę?',
+    verdictHeadlineSciema: 'Świetne oko! Kolumna na 100 g i pierwsze trzy składniki natychmiast demaskują trik z porcją.',
+    verdictHeadlineKupuje: 'Zajrzyj na tył opakowania – cały baton ma 280 kcal i ponad 5 łyżeczek naturalnych cukrów prostych!',
+    verdictSummary: 'Baton sprawdzi się jako szybkie paliwo węglowodanowe na szlaku górskim lub podczas biegu, ale przedstawianie go jako niskokalorycznej przekąski „zero” wykorzystuje nieuwagę kupującego.',
     pros: [
-      'Nie zawiera dosypanej białej sacharozy – słodycz pochodzi m.in. z owoców (daktyli).',
-      'Szybkie źródło węglowodanów i błonnika, przydatne przy intensywnym wysiłku wytrzymałościowym.'
+      'Nie zawiera rafinowanej białej sacharozy – słodki smak pochodzi z przetworzonych owoców.',
+      'Wygodne źródło szybko przyswajalnej energii przy długotrwałym wysiłku fizycznym.'
     ],
     cons: [
-      'Wartość „140 kcal” dotyczy połowy batona (30 g), podczas gdy cały baton (60 g) ma 280 kcal.',
-      'Wysoka zawartość cukrów prostych (42 g / 100 g, czyli ok. 25 g w całym batonie) z daktyli i syropu z agawy.',
-      'Obecność oleju palmowego w składzie, mimo sportowego wizerunku na froncie.'
+      'Zaniżona sugerowana porcja na froncie: „140 kcal” dotyczy połowy batona (30 g), cały waży 60 g (280 kcal).',
+      'Aż 42 g cukrów w 100 g produktu (ok. 25 g cukrów prostych w jednym batonie) z daktyli i syropu z agawy.',
+      'Na trzecim miejscu w składzie znajduje się olej palmowy bogaty w nasycone kwasy tłuszczowe.'
     ],
     layers: {
       chemia: {
         x: 52, y: 74,
-        title: 'Cukry naturalne vs. brak dodanej sacharozy',
-        text: 'Pasta daktylowa (45%) i syrop z agawy dostarczają znacznej ilości glukozy i fruktozy (ponad 25 g cukru w całym batonie). Z punktu widzenia organizmu cukry proste z zagęszczonych syropów również podnoszą glikemię.',
-        source: 'NCEŻ – Narodowe Centrum Edukacji Żywieniowej'
+        title: 'Glukoza i fruktoza z daktyli oraz agawy to chemicznie nadal cukry proste',
+        text: 'Cząsteczka glukozy lub fruktozy z pasty daktylowej i syropu z agawy ma identyczny wzór chemiczny (C₆H₁₂O₆) i kaloryczność (4 kcal/g) jak ta z cukiernicy. Zagęszczony syrop z agawy składa się nawet w 70–85% z wolnej fruktozy metabolizowanej w wątrobie.',
+        sourceSummary: 'Eksperci żywieniowi NCEŻ podkreślają, że koncentraty owocowe i syropy roślinne dostarczają cukrów prostych, które należy wliczać do dziennego limitu spożycia cukrów.',
+        sourceLabel: 'Narodowe Centrum Edukacji Żywieniowej (NCEŻ PZH)',
+        sourceUrl: 'https://ncez.pzh.gov.pl/abc-zywienia/zasady-zdrowego-zywienia/jak-czytac-etykiety-produktow-spozywczych/'
       },
       prawo: {
         x: 74, y: 50,
-        title: 'Zasady oświadczenia i „sugerowana porcja”',
-        text: 'Hasło „bez dodatku cukrów” wymaga dopisku „Zawiera naturalnie występujące cukry”. Podawanie wartości dla porcji mniejszej niż opakowanie jest dopuszczalne, dlatego najbardziej miarodajna pozostaje kolumna na 100 g.',
-        source: 'Rozporządzenie (WE) nr 1924/2006; Rozporządzenie (UE) nr 1169/2011'
+        title: 'Warunki oświadczenia „bez dodatku cukrów” i obowiązek tabeli na 100 g',
+        text: 'Jeśli produkt nie ma dosypanych mono- lub disacharydów ani środków słodzących, ale zawiera cukry z owoców, prawo wymaga dopisku „Zawiera naturalnie występujące cukry”. Ponieważ wielkość „porcji” ustala sam producent, prawo UE wymusza podawanie wartości w 100 g dla uczciwego porównania.',
+        sourceSummary: 'Unijne rozporządzenie żywieniowe określa ścisłe progi dla haseł typu „bez cukru” (max. 0,5 g/100 g) w odróżnieniu od hasła „bez dodatku cukrów”.',
+        sourceLabel: 'Rozporządzenie (WE) nr 1924/2006 – Załącznik (EUR-Lex)',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2006/1924/oj?locale=pl'
       },
       jakosc: {
         x: 28, y: 74,
-        title: 'Kolejność składników od największego udziału',
-        text: 'Lista składników jest zawsze uporządkowana malejąco. Pierwsze trzy pozycje (pasta daktylowa, syrop z agawy, olej palmowy) pokazują, że jest to głównie baton energetyczno-węglowodanowy, nie niskokaloryczny.',
-        source: 'Rozporządzenie (UE) nr 1169/2011 – zasady znakowania składu'
+        title: 'Malejąca kolejność składników ujawnia prawdziwą bazę wyrobu',
+        text: 'Zgodnie z art. 18 Rozporządzenia 1169/2011 składniki wymienia się zawsze w kolejności malejącej według masy użytej przy produkcji. Pierwsza trójka (pasta daktylowa, syrop z agawy, olej palmowy) dowodzi, że to wyrób cukierniczo-tłuszczowy.',
+        sourceSummary: 'Przepis unijny gwarantuje, że zawsze na początku listy składników widzisz to, za co w największym stopniu płacisz.',
+        sourceLabel: 'Rozporządzenie (UE) nr 1169/2011 ws. informacji o żywności',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2011/1169/oj?locale=pl'
       },
       grafika: {
         x: 28, y: 34,
-        title: 'Efekt aureoli zdrowotnej (Health Halo)',
-        text: 'Duże „0%” i motyw sportowy budują skojarzenie z produktem dietetycznym, podczas gdy odnośnik gwiazdki wyjaśniający wielkość porcji jest wyraźnie mniejszy.',
-        source: 'Ekonomia behawioralna i framing wizualny'
+        title: 'Efekt aureoli zdrowotnej (Health Halo) i kotwiczenie na liczbie 140',
+        text: 'Sylwetka biegaczki, słowo „FitZero” i kontrastowy napis „0%” tworzą silną kotwicę poznawczą, przez którą mózg szacuje kaloryczność przekąski jako znacznie niższą niż w rzeczywistości.',
+        sourceSummary: 'Badania konsumenckie wykazują, że hasła sportowe i „0%” na froncie prowadzą do niedoszacowania kaloryczności posiłku nawet o 30–40%.',
+        sourceLabel: 'Badania nad efektem Health Halo na etykietach (PMC)',
+        sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7400846/'
       }
+    },
+    glossary: [
+      {
+        term: 'Pasta daktylowa (45%)',
+        status: 'Wysokie stężenie cukrów prostych',
+        statusTone: 'amber',
+        plainMeaning: 'Zmielone suszone daktyle. Choć dostarczają potasu i nieco błonnika, w ponad 60% składają się z glukozy i fruktozy.'
+      },
+      {
+        term: 'Syrop z agawy',
+        status: 'Zagęszczone źródło fruktozy',
+        statusTone: 'amber',
+        plainMeaning: 'Silnie przetworzony sok z agawy bogaty w fruktozę. Ma niski indeks glikemiczny, ale dostarcza tyle samo kalorii co cukier stołowy.'
+      },
+      {
+        term: 'Olej palmowy',
+        status: 'Tłuszcz nasycony (technologiczny)',
+        statusTone: 'slate',
+        plainMeaning: 'Tani tłuszcz stały zapobiegający kruszeniu się batona; podnosi kaloryczność i udział kwasów tłuszczowych nasyconych.'
+      }
+    ],
+    interactions: {
+      title: 'Cukry proste z daktyli bez osłony białka i nienasyconych tłuszczów',
+      text: 'Rozdrobniona pasta daktylowa przy znikomej zawartości białka i przewadze syropów ulega błyskawicznemu trawieniu w jelicie cienkim. Glukoza gwałtownie przenika do krwi, wywołując szybki skok glikemii i wyrzut insuliny, po którym często następuje senność i ponowny głód. Dopiero połączenie węglowodanów z porcją białka (np. nabiałem) i całymi orzechami spowalnia opróżnianie żołądka i spłaszcza krzywą cukrową.'
+    },
+    cheaperEquivalent: {
+      title: 'Zbilansowana przekąska z białkiem bez dopłaty za napis „Fit”',
+      text: 'Zamiast batona 60 g za 8,99 zł, znacznie stabilniejszy poziom glukozy we krwi i 5-krotnie więcej pełnowartościowego białka zapewni kubeczek naturalnego jogurtu typu Skyr + garść płatków owsianych lub świeży owoc (koszt ok. 3,50–4,00 zł).'
     }
   },
   {
@@ -255,140 +418,203 @@ const PRODUCTS = [
     shortName: 'Woda pH 9.5',
     name: 'Woda „Alkaline Detox pH 9.5” (14,99 zł)',
     category: '🥗 Żywność (Napoje)',
+    scientificPrinciple: 'Kwas solny w żołądku (pH 1,5–2) natychmiast zobojętnia wodę alkaliczną, a stałe pH krwi (7,35–7,45) utrzymują płuca i nerki – nie butelka wody.',
     verdict: 'sciema',
-    teaser: 'Designerska butelka za 14,99 zł z hasłami „odkwasza organizm”, „usuwa toksyny” i „100% przyjazna planecie”. Jak oceniasz relację obietnic naukowych i ceny?',
-    verdictHeadlineSciema: 'Świetna analiza! Warto oddzielić podstawową funkcję nawodnienia od haseł marketingowych.',
-    verdictHeadlineKupuje: 'Warto zweryfikować te obietnice – z perspektywy fizjologii i ceny płacisz głównie za marketing.',
-    verdictSummary: 'Woda oczywiście bezpiecznie nawadnia organizm, jednak u zdrowego człowieka nie „odkwasza” krwi, a ogólne deklaracje ekologiczne bez dowodu wymagają weryfikacji w świetle prawa UE.',
+    teaser: 'Designerska butelka wody za 14,99 zł z parametrem „pH 9.5” oraz hasłami „odkwasza organizm”, „usuwa toksyny” i zielonym znaczkiem „100% przyjazna planecie”. Jak oceniasz podstawy naukowe tych obietnic?',
+    verdictHeadlineSciema: 'Znakomicie! Rozpoznajesz klasyczny „science-washing” połączony z niezweryfikowanym eko-hasłem.',
+    verdictHeadlineKupuje: 'Z punktu widzenia fizjologii i chemii ta woda nawadnia dokładnie tak samo jak zwykła woda za ułamek ceny.',
+    verdictSummary: 'Woda z butelki bezpiecznie ugasi pragnienie, ale u zdrowego człowieka nie zmienia pH krwi ani nie „detoksykuje” tkanek, natomiast ogólne deklaracje o przyjazności dla planety bez dowodu są ograniczane przez prawo UE.',
     pros: [
-      'Bezpieczny napój bez cukru i kalorii – spełnia podstawową funkcję nawadniania organizmu.',
-      'Wygodna, estetyczna butelka do zabrania w podróż.'
+      'Czysta woda bez cukru, słodzików i kalorii – prawidłowo nawadnia organizm.'
     ],
     cons: [
-      'Kwaśne środowisko żołądka (pH 1,5–2) neutralizuje wodę alkaliczną; za pH krwi i usuwanie toksyn odpowiadają nerki, płuca i wątroba.',
-      'Cena (14,99 zł) jest kilkukrotnie wyższa niż zwykłej wody źródlanej lub filtrowanej kranówki o tym samym efekcie nawodnienia.',
-      'Ogólne hasło „100% przyjazna planecie” i własny znaczek ekologiczny bez certyfikatu nie spełniają wymogów Dyrektywy UE 2024/825.'
+      'Mit „odkwaszania organizmu”: pH krwi jest ściśle buforowane (7,35–7,45), a zasadową wodę zobojętnia sok żołądkowy.',
+      'Za neutralizację i wydalanie zbędnych metabolitów („toksyn”) odpowiadają wątroba i nerki, a nie wysokie pH napoju.',
+      'Hasło „100% przyjazna planecie” na jednorazowym plastiku i własny znaczek naruszają standardy Dyrektywy UE 2024/825.'
     ],
     layers: {
       chemia: {
         x: 50, y: 44,
-        title: 'Fizjologia pH krwi i rola kwasu żołądkowego',
-        text: 'Zdrowy organizm samodzielnie utrzymuje pH krwi w wąskim zakresie 7,35–7,45 dzięki płucom i nerkom. Woda o wyższym pH zostaje zneutralizowana w żołądku, więc nie zmienia pH krwi ani nie zastępuje pracy wątroby i nerek.',
-        source: 'Podstawy fizjologii człowieka; opinie EFSA'
+        title: 'Bufory krwi (7,35–7,45) i zobojętnianie w żołądku',
+        text: 'Woda alkaliczna ma bardzo niską pojemność buforową – w kontakcie z kwasem solnym w żołądku (pH 1,5–2,0) ulega błyskawicznemu zobojętnieniu. Gdyby jakikolwiek napój faktycznie zmienił pH krwi poza zakres 7,35–7,45, byłby to stan zagrożenia życia (kwasica lub zasadowica), przed którym chronią nas płuca i nerki.',
+        sourceSummary: 'Podręczniki fizjologii klinicznej wyjaśniają, że zdrowy organizm utrzymuje stałe pH krwi za pomocą układu wodorowęglanowego, oddechu i pracy nerek niezależnie od pH wypijanej wody.',
+        sourceLabel: 'Fizjologia równowagi kwasowo-zasadowej (NCBI Bookshelf)',
+        sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK507807/'
       },
       prawo: {
         x: 50, y: 68,
-        title: 'Dyrektywa UE 2024/825 przeciw ogólnym eko-hasłom',
-        text: 'Przepisy UE ograniczają stosowanie ogólnych deklaracji typu „przyjazna planecie” bez rzetelnego dowodu dla całego cyklu życia produktu oraz własnych znaków ekologicznych bez zewnętrznej certyfikacji.',
-        source: 'Dyrektywa (UE) 2024/825 ws. transformacji ekologicznej'
+        title: 'Zakaz gołosłownych eko-deklaracji (Dyrektywa UE 2024/825)',
+        text: 'Unijna dyrektywa anty-greenwashingowa zakazuje ogólnych twierdzeń środowiskowych (jak „przyjazna planecie”, „eko”, „zielona”) bez udokumentowanej, wysokiej efektywności ekologicznej oraz zakazuje znaków zrównoważonego rozwoju nieopartych na certyfikacji strony trzeciej.',
+        sourceSummary: 'Nowe przepisy UE chronią konsumentów przed ogólnikowymi hasłami ekologicznymi umieszczanymi na jednorazowych opakowaniach bez twardych dowodów.',
+        sourceLabel: 'Dyrektywa (UE) 2024/825 ws. transformacji ekologicznej (EUR-Lex)',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/dir/2024/825/oj?locale=pl'
       },
       jakosc: {
         x: 74, y: 78,
-        title: 'Własne logo vs. oficjalne oznakowanie EU Ecolabel',
-        text: 'Znak „Eko-Planet Approved” nie należy do niezależnego, publicznie weryfikowalnego systemu certyfikacji (takiego jak EU Ecolabel czy normy ISO 14024).',
-        source: 'System oznakowania EU Ecolabel / ISO 14024'
+        title: 'Znak „Eko-Planet Approved” vs oficjalny EU Ecolabel (ISO 14024)',
+        text: 'Wymyślony na potrzeby etykiety okrągły znaczek nie posiada regulaminu, audytorów ani numeru licencji. Oficjalnym unijnym systemem oceny całego cyklu życia wyrobów jest EU Ecolabel oparty na normie ISO 14024.',
+        sourceSummary: 'Oficjalna strona Komisji Europejskiej prezentuje kryteria naukowego audytu EU Ecolabel, odróżniającego certyfikację typu I od własnych grafik marketingowych.',
+        sourceLabel: 'Komisja Europejska – System EU Ecolabel',
+        sourceUrl: 'https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en'
       },
       grafika: {
         x: 34, y: 30,
-        title: 'Zjawisko „science-washing” i pozycjonowanie premium',
-        text: 'Minimalistyczny styl oraz wyeksponowany parametr „pH 9.5” tworzą naukowy wizerunek, który uzasadnia znacznie wyższą cenę detaliczną w porównaniu do standardowej wody.',
-        source: 'Analiza strategii science-washing w komunikacji marek'
+        title: 'Strategia „science-washing” uzasadniająca 8-krotną marżę',
+        text: 'Laboratoryjny krój pisma, symbol chemiczny „pH 9.5” w centralnym okręgu i medyczne słowo „Detox” tworzą aurę zaawansowanej technologii, która ma uzasadnić cenę 14,99 zł za zwykłą wodę.',
+        sourceSummary: 'Oświadczenia o „detoksykacji” i „odkwaszaniu” przez wodę nie znajdują się w unijnym rejestrze zatwierdzonych oświadczeń zdrowotnych EFSA.',
+        sourceLabel: 'EFSA – Ocena oświadczeń zdrowotnych na żywności',
+        sourceUrl: 'https://www.efsa.europa.eu/en/topics/topic/health-claims'
       }
+    },
+    glossary: [
+      {
+        term: 'Woda o pH 9,5 (H₂O + śladowe jony wodorowęglanowe/wodorotlenkowe)',
+        status: 'Zwykłe nawodnienie (brak efektu detoksu)',
+        statusTone: 'sky',
+        plainMeaning: 'Woda pitna o lekko zasadowym odczynie. Nawadnia komórki dokładnie tak samo jak zwykła woda mineralna lub wodociągowa.'
+      }
+    ],
+    interactions: {
+      title: 'Szkolna reakcja zobojętniania w żołądku: zasadowa woda + kwas solny (HCl)',
+      text: 'Żołądek celowo utrzymuje silnie kwaśne środowisko (pH 1,5–2,0), ponieważ tylko w niskim pH enzym pepsyna trawi białka z pożywienia, a kwas niszczy połknięte drobnoustroje. Niewielka ilość jonów zasadowych z wody pH 9,5 natychmiast reaguje z HCl w żołądku, tworząc wodę i zwykłe sole chlorkowe – nie docierając w formie „zasadowej” do krwiobiegu.'
+    },
+    cheaperEquivalent: {
+      title: 'Ta sama cząsteczka H₂O + realne minerały za mniej niż 2 zł',
+      text: 'Zamiast 14,99 zł za „wodę detoks”, znacznie więcej realnych składników mineralnych (np. 150+ mg wapnia i 50+ mg magnezu w litrze) dostarcza zwykła polska woda średnio- lub wysokomineralizowana za ok. 1,80–2,50 zł, a do codziennego nawodnienia w zupełności wystarcza badana laboratoryjnie kranówka (~0,01 zł/l).'
     }
   },
   {
     id: 'mus-owocowy',
     mainCategory: 'zywnosc',
-    shortName: 'Mus E300/E440',
+    shortName: 'Mus z E300/E440',
     name: 'Mus owocowy „Jabłko-Porzeczka” (z E300, E330, E440)',
     category: '🥗 Żywność (Test na chemofobię)',
+    scientificPrinciple: 'Kod „E” to europejski identyfikator przebadanego składnika – E300 to witamina C, E440 to pektyny z jabłek, a Euroliść z kodem PL-EKO-01 to oficjalny certyfikat UE.',
     verdict: 'kupuje',
-    teaser: 'Skromna saszetka bez haseł „fit/superfood”. Na froncie wypisano pełny skład z trzema symbolami E (E440, E330, E300), a w rogu widnieje znak Euroliścia z kodem PL-EKO-01. Jak oceniasz ten produkt?',
-    verdictHeadlineKupuje: 'Bardzo dobra ocena! Symbole E nie oznaczają tu zagrożenia, a certyfikat jest oficjalny.',
-    verdictHeadlineSciema: 'Ciekawy przypadek – symbole E często budzą niepokój, choć tu kryją witaminę C i pektyny!',
-    verdictSummary: 'To przykład rzetelnego znakowania: 99% składu to przeciery owocowe, symbole E to zwykłe, przebadane dodatki (witamina C, kwas cytrynowy, pektyny), a Euroliść z kodem jest oficjalnym certyfikatem UE.',
+    teaser: 'Skromna saszetka bez haseł „superfood”. W składzie 99% przecierów owocowych oraz trzy kody: E440, E330 i E300, a obok zielony listek z gwiazdek i kodem PL-EKO-01. Czy obecność trzech symboli „E” powinna Cię zniechęcić?',
+    verdictHeadlineKupuje: 'Doskonała ocena! Nie dałeś się złapać na lęk przed literą „E” – to rzetelny skład i prawdziwy certyfikat.',
+    verdictHeadlineSciema: 'To częsta pułapka intuicji! Trzy groźnie brzmiące kody „E” to w rzeczywistości witamina C, kwas cytrynowy i pektyny z jabłek.',
+    verdictSummary: 'Ten przykład przełamuje chemofobię: 99% składu to owoce, dodatki E pełnią tu naturalną rolę ochronną i żelującą, a Euroliść z numerem jednostki certyfikującej to jeden z najbardziej wiarygodnych znaków w prawie UE.',
     pros: [
-      '99% przecierów owocowych bez dosypanego cukru i bez wprowadzających w błąd obietnic zdrowotnych.',
-      'Oficjalny, prawnie kontrolowany certyfikat rolnictwa ekologicznego UE (Euroliść + kod PL-EKO-01).',
-      'Symbole E300 (witamina C), E330 (kwas cytrynowy) i E440 (pektyny) są w pełni bezpieczne i rzetelnie opisane.'
+      '99% przecierów owocowych bez dosypanego cukru i bez manipulacji wielkością porcji.',
+      'Wszystkie trzy symbole E to bezpieczne, naturalnie występujące w owocach związki (E300 = witamina C, E440 = pektyny, E330 = kwas cytrynowy).',
+      'Prawnie chroniony certyfikat rolnictwa ekologicznego UE (Euroliść) z weryfikowalnym kodem PL-EKO-01.'
     ],
     cons: [
-      'Jak każdy mus owocowy, zawiera naturalne cukry w formie rozdrobnionej (dla zębów i sytości lepiej na co dzień wybierać całe owoce, a mus traktować jako wygodną przekąskę).',
-      'Jednorazowa saszetka wielomateriałowa jest trudniejsza w recyklingu niż świeży owoc.'
+      'Forma gładkiego przecieru dostarcza naturalnych cukrów szybciej niż gryzienie całego surowego jabłka (warto traktować mus jako wygodną przekąskę w ruchu, a nie zamiennik wszystkich całych owoców).',
+      'Wielowarstwowa saszetka z nakrętką generuje więcej odpadów opakowaniowych niż świeże owoce.'
     ],
     layers: {
       chemia: {
         x: 50, y: 56,
-        title: 'Co oznaczają symbole E300, E330 i E440?',
-        text: 'Symbol „E” potwierdza, że dodatek przeszedł ocenę bezpieczeństwa EFSA. E300 to kwas askorbinowy (witamina C chroniąca owoce przed utlenianiem), E330 to kwas cytrynowy, a E440 to pektyny naturalnie obecne w jabłkach.',
-        source: 'EFSA – unijny wykaz dodatków do żywności'
+        title: 'Rozszyfrowanie E300, E330 i E440 – chemia obecna w każdym jabłku',
+        text: 'Litera „E” oznacza „Europa” – potwierdza, że substancja przeszła rygorystyczną ocenę toksykologiczną EFSA. E300 to kwas L-askorbinowy (witamina C), E330 to kwas cytrynowy, a E440 to pektyny (rozpuszczalny błonnik z owoców). Gdyby producent wpisał ich pełne nazwy słowne zamiast kodów E, skład brzmiałby swojsko, choć chemicznie byłby identyczny.',
+        sourceSummary: 'Panel naukowy EFSA regularnie weryfikuje bezpieczeństwo każdego dodatku z listy E i potwierdza pełne bezpieczeństwo kwasu askorbinowego oraz pektyn w żywności.',
+        sourceLabel: 'EFSA – Unijny system oceny dodatków do żywności (E)',
+        sourceUrl: 'https://www.efsa.europa.eu/en/topics/topic/food-additives'
       },
       prawo: {
         x: 30, y: 40,
-        title: 'Przejrzyste i zgodne z prawem znakowanie',
-        text: 'Producent uczciwie podał skład w kolejności malejącej, wskazał funkcję technologiczną każdego dodatku i zrezygnował z wyolbrzymionych haseł zdrowotnych.',
-        source: 'Rozporządzenie (UE) nr 1169/2011; Rozporządzenie (WE) nr 1333/2008'
+        title: 'Uczciwe podanie funkcji technologicznej dodatku (Rozp. 1333/2008)',
+        text: 'Prawo UE wymaga podania roli pełnionej przez dodatek (np. „przeciwutleniacz”, „substancja żelująca”) oraz jego nazwy lub numeru E. Producent zastosował przejrzysty zapis procentowy owoców (75% + 24%) i nie użył wprowadzających w błąd haseł.',
+        sourceSummary: 'Rozporządzenie 1333/2008 dopuszcza stosowanie dodatków wyłącznie wtedy, gdy są bezpieczne, technologicznie uzasadnione i nie wprowadzają konsumenta w błąd.',
+        sourceLabel: 'Rozporządzenie (WE) nr 1333/2008 ws. dodatków do żywności',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2008/1333/oj?locale=pl'
       },
       jakosc: {
         x: 72, y: 78,
-        title: 'Oficjalny certyfikat ekologiczny UE (Euroliść)',
-        text: 'Zielony Euroliść umieszczony razem z kodem jednostki certyfikującej (PL-EKO-01) to prawnie chronione oznaczenie potwierdzające coroczne, niezależne kontrole produkcji ekologicznej.',
-        source: 'Rozporządzenie (UE) 2018/848 w sprawie produkcji ekologicznej'
+        title: 'Euroliść + kod PL-EKO-01 – certyfikat z twardym nadzorem',
+        text: 'Zielony liść z 12 białych gwiazdek jest prawnie zastrzeżony w całej Unii. Musi mu towarzyszyć kod upoważnionej jednostki kontrolnej (np. PL-EKO-01) oraz miejsce uprawy surowców – co gwarantuje coroczne kontrole gospodarstw i przetwórni.',
+        sourceSummary: 'Rozporządzenie 2018/848 nakłada surowe kary za bezprawne użycie Euroliścia i wymaga min. 95% składników rolnych z certyfikowanych upraw ekologicznych.',
+        sourceLabel: 'Rozporządzenie (UE) 2018/848 ws. produkcji ekologicznej',
+        sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2018/848/oj?locale=pl'
       },
       grafika: {
         x: 50, y: 24,
-        title: 'Uczciwa prostota zamiast krzykliwych sloganów',
-        text: 'Brak haseł typu „100% bez chemii” i brak ukrytych gwiazdek. Ten produkt pokazuje, że prosty projekt z jawnymi symbolami E bywa bardziej transparentny niż „zielone” opakowanie z ogólnymi obietnicami.',
-        source: 'Zasady transparentnego projektowania informacji'
+        title: 'Transparentny projekt etykiety bez manipulacji emocjami',
+        text: 'Kontrast dla „PureBio” i „FitZero”: stonowane opakowanie bez złotych medali i bez straszenia „chemią” okazuje się najbardziej rzetelne merytorycznie po odczytaniu składu.',
+        sourceSummary: 'Wykaz polskich jednostek certyfikujących (PL-EKO-01 do PL-EKO-13) jest jawny i nadzorowany państwowo przez Inspekcję JHARS.',
+        sourceLabel: 'IJHARS – Oficjalny wykaz jednostek certyfikujących PL-EKO',
+        sourceUrl: 'https://www.gov.pl/web/ijhars/jednostki-certyfikujace'
       }
+    },
+    glossary: [
+      {
+        term: 'E300 – Kwas L-askorbinowy (Witamina C)',
+        status: 'Bezpieczny przeciwutleniacz (EFSA)',
+        statusTone: 'emerald',
+        plainMeaning: 'Zwykła witamina C. Chroni przetarte owoce przed utlenianiem (ciemnieniem i utratą naturalnego aromatu) w kontakcie z tlenem.'
+      },
+      {
+        term: 'E440 – Pektyny owocowe',
+        status: 'Naturalny błonnik rozpuszczalny',
+        statusTone: 'emerald',
+        plainMeaning: 'Polisacharydy pozyskiwane głównie z wytłoków jabłkowych i skórek cytrusów (tych samych, których używa się w domowych konfiturach). Wiążą wodę i zagęszczają mus.'
+      },
+      {
+        term: 'E330 – Kwas cytrynowy',
+        status: 'Naturalny regulator kwasowości',
+        statusTone: 'sky',
+        plainMeaning: 'Organiczny kwas występujący naturalnie w cytrynach i porzeczkach (oraz w każdej komórce człowieka w cyklu Krebsa). Utrzymuje właściwe pH musu.'
+      }
+    ],
+    interactions: {
+      title: 'Jak E300 (witamina C), E330 i E440 (pektyny) współpracują w musie?',
+      text: 'Po przetarciu jabłka uwalnia się enzym oksydaza polifenolowa, który w obecności tlenu szybko zmienia polifenole w brązowe barwniki (dlatego przekrojone jabłko ciemnieje). Kwas askorbinowy (E300) oddaje elektrony i cofa proces utleniania, a kwas cytrynowy (E330) lekko obniża pH – co jednocześnie hamuje ten enzym oraz zmniejsza odpychanie ujemnie naładowanych łańcuchów pektyn (E440), pozwalając im związać wodę w aksamitny mus bez dosypywania cukru!'
+    },
+    cheaperEquivalent: {
+      title: 'Marka własna z tym samym składem lub świeże jabłko (pełna matryca błonnika)',
+      text: 'Porównując musy dla dzieci i dorosłych, patrz na % owoców i certyfikat, a nie na licencjonowaną postać z kreskówki na froncie (ten sam skład 100% owoców + E300 kosztuje ~2,30 zł zamiast ~5,50 zł). A najtańszym „zamiennikiem” o niższym indeksie glikemicznym pozostaje całe jabłko (~0,80 zł).'
     }
   }
 ];
 
 /* =========================================================================
-   1B. BAZA DANYCH SKANERA: ULOTKI LEKÓW ORAZ CERTYFIKATY / ZNAKI JAKOŚCI
+   2. BAZA DANYCH SKANERA: LEKI (ChPL) ORAZ CERTYFIKATY (KTO PRZYZNAJE + REJESTRY)
    ========================================================================= */
 const SCANNER_DRUGS = [
   {
     id: 'magnelek-b6',
-    name: 'MagneLek B6 100 mg (tabletki powlekane)',
+    name: 'MagneLek B6 (tabletki powlekane – Lek OTC)',
     barcode: '5909990012345',
     status: 'Produkt leczniczy (OTC)',
     statusType: 'lek',
     activeSubstance: 'Magnezu mleczan dwuwodny (48 mg jonów Mg²⁺) + Pirydoksyny chlorowodorek (wit. B6 – 5 mg)',
-    storageTemp: 'Przechowywać w temperaturze poniżej 25°C, w oryginalnym opakowaniu w celu ochrony przed wilgocią. Przechowywać w miejscu niewidocznym i niedostępnym dla dzieci.',
-    dosage: 'Dorośli: zwykle 6 do 8 tabletek na dobę w 2–3 dawkach podzielonych, podczas posiłku. Dzieci (powyżej 6 lat): wg masy ciała zgodnie z ulotką lub zaleceniem lekarza.',
-    contraindications: 'Nadwrażliwość na substancje czynne, ciężka niewydolność nerek (klirens kreatyniny < 30 ml/min), hipermagnezemia, jednoczesne stosowanie lewodopy bez inhibitora dekarboksylazy.',
+    storageTemp: 'Przechowywać w temperaturze poniżej 25°C, w oryginalnym blistrze w celu ochrony przed wilgocią.',
+    dosage: 'Dorośli: zwykle 6 do 8 tabletek na dobę w 2–3 dawkach podzielonych podczas posiłku, popijając wodą.',
+    contraindications: 'Ciężka niewydolność nerek (klirens kreatyniny < 30 ml/min), hipermagnezemia, blok przedsionkowo-komorowy, jednoczesne stosowanie lewodopy bez inhibitora. Zachować 2–3 h odstępu od tetracyklin i żelaza.',
+    genericNote: 'Każdy lek OTC z tą samą dawką jonów Mg²⁺ z soli organicznej (mleczan/cytrynian) i 5 mg pirydoksyny ma potwierdzoną równoważność terapeutyczną.',
     pros: [
-      'Status leku gwarantuje przebadaną zawartość substancji czynnej w każdej tabletce (nadzór URPL/GIF).',
-      'Organiczna sól magnezu w połączeniu z witaminą B6 wspierającą jego wchłanianie.'
+      'Potwierdzona w rejestrze URPL dawka jonów magnezu i kontrola jakości każdej serii (GMP).',
+      'Synergia soli organicznej z witaminą B6 zwiększającą transport magnezu do komórek.'
     ],
     cons: [
-      'Wymaga przyjmowania kilku tabletek dziennie w dawkach podzielonych dla pełnej dawki terapeutycznej.',
-      'Możliwe łagodne dolegliwości żołądkowo-jelitowe przy przekroczeniu zalecanej dawki.'
+      'Wymaga uważnego przeczytania przeciwwskazań w ulotce (szczególnie przy chorobach nerek).',
+      'Pełna dawka lecznicza jest rozłożona na kilka tabletek w ciągu dnia.'
     ],
-    sourceLabel: 'Rejestr Produktów Leczniczych (URPL / e-Zdrowie)',
+    sourceLabel: 'Wyszukaj w Rejestrze Produktów Leczniczych (URPL)',
     sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
   },
   {
     id: 'ibuprofen-400',
-    name: 'Ibuprofen Max 400 mg (kapsułki miękkie)',
+    name: 'Ibuprofen 400 mg (kapsułki miękkie – Lek OTC)',
     barcode: '5909990054321',
     status: 'Produkt leczniczy (OTC)',
     statusType: 'lek',
-    activeSubstance: 'Ibuprofen (Ibuprofenum) – 400 mg (NLPZ – niesteroidowy lek przeciwzapalny)',
-    storageTemp: 'Przechowywać w temperaturze poniżej 25°C, chronić przed światłem i wilgocią. Nie zamrażać. Nie przechowywać w łazience ani w nagrzanym samochodzie.',
-    dosage: 'Dorośli i młodzież powyżej 12 lat (masa > 40 kg): 1 kapsułka (400 mg) co 4–6 godzin po posiłku. Maksymalna dawka dobowa bez konsultacji z lekarzem: 1200 mg (3 kapsułki).',
-    contraindications: 'Czynna lub przebyta choroba wrzodowa żołądka/dwunastnicy, uczulenie na NLPZ (np. aspirynę), ciężka niewydolność serca, wątroby lub nerek, III trymestr ciąży, skaza krwotoczna.',
+    activeSubstance: 'Ibuprofen (Ibuprofenum) – 400 mg (niesteroidowy lek przeciwzapalny – NLPZ)',
+    storageTemp: 'Przechowywać w temperaturze poniżej 25°C. Nie przechowywać w wilgotnej łazience ani w nagrzanym aucie.',
+    dosage: 'Dorośli i młodzież > 12 lat: 1 kapsułka (400 mg) co 4–6 h po posiłku. Maksymalnie 1200 mg (3 kapsułki) na dobę bez konsultacji lekarskiej.',
+    contraindications: 'Choroba wrzodowa żołądka/dwunastnicy, alergia na NLPZ (np. kwas acetylosalicylowy), ciężka niewydolność nerek, wątroby lub serca, III trymestr ciąży. Nie łączyć z innymi lekami z grupy NLPZ!',
+    genericNote: 'Uwaga na dublowanie dawki: wiele leków „na zatoki”, „na migrenę” i „na przeziębienie” zawiera tę samą cząsteczkę ibuprofenu pod różnymi nazwami handlowymi.',
     pros: [
-      'Szybkie, dobrze udokumentowane działanie przeciwbólowe, przeciwzapalne i przeciwgorączkowe.',
-      'Jasne limity dawkowania i dostępna pełna Charakterystyka Produktu Leczniczego (ChPL).'
+      'Przebadane klinicznie działanie przeciwbólowe, przeciwgorączkowe i przeciwzapalne.',
+      'Ściśle określona dawka maksymalna i pełna ulotka interakcji lekowych w ChPL.'
     ],
     cons: [
-      'Może podrażniać błonę śluzową żołądka (zaleca się przyjmowanie po posiłku i możliwie krótko).',
-      'Wchodzi w interakcje z niektórymi lekami (m.in. przeciwzakrzepowymi i na nadciśnienie).'
+      'Może podrażniać błonę śluzową żołądka i wchodzi w interakcje z lekami przeciwzakrzepowymi oraz na nadciśnienie.',
+      'Łatwo o przypadkowe przedawkowanie przy łączeniu dwóch różnych nazw handlowych z ibuprofenem.'
     ],
-    sourceLabel: 'Rejestr Produktów Leczniczych (URPL / e-Zdrowie)',
+    sourceLabel: 'Wyszukaj w Rejestrze Produktów Leczniczych (URPL)',
     sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
   },
   {
@@ -397,78 +623,63 @@ const SCANNER_DRUGS = [
     barcode: '5909990077889',
     status: 'Produkt leczniczy (OTC)',
     statusType: 'lek',
-    activeSubstance: 'Melatonina (Melatoninum) – 3 mg',
-    storageTemp: 'Przechowywać w temperaturze poniżej 25°C, w szczelnie zamkniętym opakowaniu, z dala od bezpośredniego światła słonecznego.',
-    dosage: 'W zaburzeniach rytmu snu i czuwania (np. praca zmianowa, zmiana stref czasowych): zwykle 1 tabletka (3 mg) na ok. 1 godzinę przed snem. Nie przekraczać dawki zalecanej w ulotce.',
-    contraindications: 'Nadwrażliwość na składniki, ciąża i okres karmienia piersią (brak wystarczających danych), spożycie alkoholu (osłabia działanie), ostrożność przy chorobach wątroby i depresji.',
+    activeSubstance: 'Melatonina (Melatoninum) – 3 mg (neurohormon regulujący rytm dobowy)',
+    storageTemp: 'Przechowywać poniżej 25°C w szczelnie zamkniętym opakowaniu, chronić przed światłem.',
+    dosage: 'Przy zmianie stref czasowych lub pracy zmianowej: zwykle 1 tabletka na ok. 1 godzinę przed planowanym snem.',
+    contraindications: 'Ciąża i karmienie piersią, choroby autoimmunologiczne i niewydolność wątroby, spożycie alkoholu (znosi działanie leku). Nie prowadzić pojazdów po przyjęciu.',
+    genericNote: 'W badaniach rynkowych suplementów z melatoniną zdarzały się wahania realnej zawartości – status leku OTC gwarantuje dokładne 3 mg w każdej tabletce.',
     pros: [
-      'W przeciwieństwie do wielu suplementów z melatoniną, lek gwarantuje stałą, zweryfikowaną dawkę 3 mg.',
-      'Pomocny przy jet-lagu i pracy zmianowej.'
+      'Gwarantowana laboratoryjnie stała dawka 3 mg potwierdzona badaniami stabilności.',
+      'Udokumentowana skuteczność w zaburzeniach rytmu dobowego (jet-lag, praca zmianowa).'
     ],
     cons: [
-      'Może powodować poranną senność – nie prowadzić pojazdów bezpośrednio po zażyciu.',
-      'Nie zastępuje higieny snu ani diagnostyki przewlekłej bezsenności.'
+      'Może wywoływać senność poranną i osłabiać koncentrację za kierownicą.',
+      'Nie leczy przyczyn wtórnej bezsenności wynikającej np. z nadmiernej ekspozycji na niebieskie światło.'
     ],
-    sourceLabel: 'Rejestr Produktów Leczniczych (URPL / e-Zdrowie)',
+    sourceLabel: 'Wyszukaj w Rejestrze Produktów Leczniczych (URPL)',
     sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
   },
   {
     id: 'neurocalm-scan',
-    name: 'NeuroCalm Forte (Suplement diety – kontrast)',
+    name: 'NeuroCalm Forte (Suplement diety – kontrast prawny)',
     barcode: '5901234999001',
     status: 'Suplement diety (Żywność – GIS)',
     statusType: 'suplement',
-    activeSubstance: 'Ekstrakt z liści melisy (niestandaryzowany), tlenek magnezu (56 mg)',
-    storageTemp: 'Przechowywać w suchym miejscu w temperaturze pokojowej (15–25°C), w sposób niedostępny dla małych dzieci.',
-    dosage: 'Zalecana porcja do spożycia w ciągu dnia wg producenta: 1 kapsułka dziennie. Uwaga: w przypadku suplementów nie stosuje się pojęcia „dawkowania leczniczego”.',
-    contraindications: 'Brak oficjalnej ulotki ChPL (nie jest lekiem). Osoby w ciąży, karmiące oraz przyjmujące leki uspokajające powinny skonsultować stosowanie z lekarzem lub farmaceutą.',
+    activeSubstance: 'Tlenek magnezu (niska przyswajalność) + niestandaryzowany ekstrakt z liści melisy',
+    storageTemp: 'Przechowywać w suchym miejscu w temperaturze pokojowej (15–25°C), poza zasięgiem małych dzieci.',
+    dosage: 'Zalecana dzienna porcja spożycia wg producenta: 1 kapsułka. Uwaga: dla żywności nie istnieje „dawkowanie lecznicze”.',
+    contraindications: 'Brak zatwierdzonej przez URPL ulotki ChPL i badań interakcji lekowych. Przy stosowaniu leków uspokajających skonsultuj skład z farmaceutą.',
+    genericNote: 'Zanim kupisz drogi suplement „na układ nerwowy”, sprawdź formę chemiczną soli (unikaj tlenku magnezu) i zweryfikuj, czy istnieje tańszy lek OTC.',
     pros: [
-      'Łatwo dostępny bez recepty, prosty w stosowaniu jako uzupełnienie codziennej diety.',
-      'Zawiera łagodny składnik roślinny (melisę).'
+      'Zgłoszony jako środek spożywczy do rejestru GIS – może stanowić proste uzupełnienie diety.'
     ],
     cons: [
-      'To środek spożywczy, nie lek – nie przeszedł badań klinicznych potwierdzających skuteczność w leczeniu stresu czy bezsenności.',
-      'Tlenek magnezu wchłania się słabiej niż organiczne sole magnezu obecne w lekach.'
+      'Nie przeszedł badań klinicznych skuteczności przed wprowadzeniem do sprzedaży.',
+      'Słabo przyswajalna sól nieorganiczna (MgO) i brak informacji o standaryzacji ekstraktu roślinnego.'
     ],
-    sourceLabel: 'Rejestr Produktów (Główny Inspektorat Sanitarny – GIS)',
+    sourceLabel: 'Sprawdź zgłoszenie w Rejestrze Powiadomień GIS',
     sourceUrl: 'https://powiadomienia.gis.gov.pl/'
   }
 ];
 
 const SCANNER_CERTS = [
   {
-    id: 'cert-teraz-polska',
-    name: 'Godło Promocyjne „Teraz Polska”',
-    badgeType: 'verified',
-    verdictLabel: 'Rozpoznawalne Godło Konkursowe (Fundacja PGN)',
-    issuer: 'Fundacja Polskiego Godła Promocyjnego (Kapituła Konkursu i eksperci branżowi)',
-    meaning: 'Wyróżnienie przyznawane w corocznym konkursie produktom, usługom i innowacjom wyróżniającym się wysoką jakością rynkową na rynku polskim.',
-    pros: [
-      'Wieloletnia, rozpoznawalna i niezależna procedura konkursowa z udziałem ekspertów branżowych i Kapituły.',
-      'Pomaga zidentyfikować docenione przez rynek polskie produkty i usługi.'
-    ],
-    cons: [
-      'Jest to godło promocyjne jakości rynkowej – NIE jest certyfikatem ekologicznym, medycznym ani potwierdzeniem niskiej zawartości cukru czy naturalności składu.',
-      'Licencja na używanie godła jest czasowa i wymaga odnawiania; nadal warto czytać tabelę wartości odżywczych lub INCI.'
-    ],
-    sourceLabel: 'Fundacja Polskiego Godła Promocyjnego – terazpolska.pl',
-    sourceUrl: 'https://terazpolska.pl/',
-    svg: `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="4" y="4" width="112" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><path d="M18 22 H102 V38 H18 Z" fill="#ffffff"/><path d="M18 38 H102 V54 H18 Z" fill="#dc2626"/><text x="60" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">TERAZ</text><text x="60" y="50" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">POLSKA</text><text x="60" y="67" text-anchor="middle" font-size="7" font-weight="700" fill="#64748b">GODŁO PROMOCYJNE</text></svg>`
-  },
-  {
     id: 'cert-eurolisc',
-    name: 'Euroliść (Logo produkcji ekologicznej UE)',
+    name: 'Euroliść (Oficjalne logo produkcji ekologicznej UE)',
     badgeType: 'official',
-    verdictLabel: 'Oficjalny certyfikat prawny UE',
-    issuer: 'Akredytowane jednostki certyfikujące pod nadzorem IJHARS (z obowiązkowym kodem np. PL-EKO-01)',
-    meaning: 'Jedyny prawnie wiążący w całej UE znak żywności ekologicznej. Potwierdza, że min. 95% składników rolnych pochodzi z kontrolowanych upraw ekologicznych.',
+    verdictLabel: 'Prawnie chroniony certyfikat Unii Europejskiej',
+    issuerAndControl: 'Upoważnione, akredytowane jednostki certyfikujące (norma ISO/IEC 17065) działające w Polsce pod państwowym nadzorem Inspekcji Jakości Handlowej Artykułów Rolno-Spożywczych (IJHARS) oraz Komisji Europejskiej.',
+    registryHowTo: 'Znajdź obowiązkowy kod bezpośrednio pod listkiem (w Polsce od PL-EKO-01 do PL-EKO-13) i sprawdź ważność certyfikatu producenta w wykazie IJHARS / unijnej bazie TRACES. Brak kodu pod listkiem oznacza naruszenie przepisów!',
+    registryBtnLabel: 'Sprawdź kody PL-EKO w wykazie IJHARS',
+    registryUrl: 'https://www.gov.pl/web/ijhars/jednostki-certyfikujace',
+    meaning: 'Gwarantuje, że co najmniej 95% składników pochodzenia rolniczego powstało w kontrolowanych gospodarstwach ekologicznych (bez syntetycznych pestycydów i GMO, z coroczną inspekcją na miejscu).',
     pros: [
-      'Obowiązkowe, regularne i niezależne kontrole producenta oraz całego łańcucha dostaw.',
-      'Weryfikowalny kod jednostki certyfikującej (np. PL-EKO-01) oraz informacja o pochodzeniu surowców (Rolnictwo UE / spoza UE).'
+      'Coroczne fizyczne audyty u rolnika i przetwórcy oraz surowe sankcje prawne za nadużycia.',
+      'Zawsze powiązany z konkretnym kodem jednostki kontrolującej (np. PL-EKO-01) i oznaczeniem pochodzenia surowców.'
     ],
     cons: [
-      'Certyfikat ekologiczny potwierdza sposób uprawy, ale nie oznacza automatycznie, że produkt ma mało kalorii lub cukru (np. ekologiczny syrop nadal jest cukrem).',
-      'Znak bez towarzyszącego kodu jednostki certyfikującej wymaga wzmożonej ostrożności.'
+      'Dotyczy metody uprawy, a nie kaloryczności – ekologiczny cukier trzcinowy lub syrop z agawy to chemicznie nadal cukier!',
+      'Aparat telefonu może pomylić zielony listek marketingowy z Euroliściem – zawsze weryfikuj obecność kodu PL-EKO-XX.'
     ],
     sourceLabel: 'Rozporządzenie (UE) 2018/848 / Komisja Europejska',
     sourceUrl: 'https://agriculture.ec.europa.eu/farming/organic-farming/organic-logo_pl',
@@ -476,414 +687,347 @@ const SCANNER_CERTS = [
   },
   {
     id: 'cert-ecolabel',
-    name: 'EU Ecolabel (Stokrotka UE)',
+    name: 'EU Ecolabel (Unijna Stokrotka Środowiskowa)',
     badgeType: 'official',
-    verdictLabel: 'Oficjalny certyfikat środowiskowy UE (ISO 14024)',
-    issuer: 'Komisja Europejska / w Polsce: Polskie Centrum Badań i Certyfikacji (PCBC)',
-    meaning: 'Dobrowolny, rygorystyczny certyfikat środowiskowy dla kosmetyków spłukiwanych, detergentów, papieru i usług – bada wpływ produktu w całym cyklu życia (od surowca po utylizację).',
+    verdictLabel: 'Oficjalne oznakowanie środowiskowe UE (ISO 14024)',
+    issuerAndControl: 'Komisja Europejska oraz niezależne jednostki krajowe (w Polsce oficjalną jednostką przyznającą i kontrolującą jest Polskie Centrum Badań i Certyfikacji – PCBC S.A.).',
+    registryHowTo: 'Odszukaj na opakowaniu ramkę z numerem licencji w formacie UE (np. PL/030/001) i wpisz go lub nazwę produktu w publicznym katalogu ECAT prowadzonym przez Komisję Europejską.',
+    registryBtnLabel: 'Zweryfikuj licencję w katalogu EU Ecolabel (ECAT)',
+    registryUrl: 'https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel/eu-ecolabel-products-and-services_en',
+    meaning: 'Naukowy certyfikat środowiskowy typu I (ISO 14024) dla detergentów, kosmetyków spłukiwanych, papieru i tekstyliów – ocenia ślad środowiskowy w całym cyklu życia wyrobu.',
     pros: [
-      'Niezależny audyt naukowy oparty na normie ISO 14024 (oznakowanie typu I).',
-      'Ogranicza stosowanie substancji uciążliwych dla środowiska wodnego i wymusza recyklingowalność opakowań.'
+      'Niezależna weryfikacja laboratoryjna biodegradowalności, toksyczności wodnej i możliwości recyklingu opakowania.',
+      'Publicznie dostępne, rygorystyczne kryteria naukowe aktualizowane przez ekspertów UE.'
     ],
     cons: [
-      'Nie dotyczy żywności ani suplementów – skupia się głównie na produktach chemicznych, higienicznych i usługach.',
-      'Nie zastępuje indywidualnej oceny tolerancji skóry na dany składnik.'
+      'Nie jest przyznawany dla żywności ani produktów leczniczych.',
+      'Potwierdza niski wpływ na środowisko, ale osoby z alergią skórną nadal muszą sprawdzić listę składników INCI.'
     ],
-    sourceLabel: 'System EU Ecolabel (PCBC / Komisja Europejska)',
+    sourceLabel: 'Komisja Europejska – EU Ecolabel',
     sourceUrl: 'https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en',
     svg: `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="8" y="6" width="104" height="68" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><circle cx="60" cy="34" r="16" fill="#0284c7"/><text x="60" y="39" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">ε</text><text x="60" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="#166534">EU ECOLABEL</text></svg>`
   },
   {
     id: 'cert-cosmos',
-    name: 'COSMOS Organic / ECOCERT',
+    name: 'COSMOS Organic / COSMOS Natural',
     badgeType: 'official',
-    verdictLabel: 'Niezależny standard certyfikacji kosmetyków',
-    issuer: 'Międzynarodowe stowarzyszenie COSMOS (m.in. ECOCERT, BDIH, Soil Association)',
-    meaning: 'Jednolity europejski standard potwierdzający minimalny udział składników pochodzenia naturalnego i organicznego oraz restrykcje co do metod przetwarzania i opakowań.',
+    verdictLabel: 'Niezależny międzynarodowy standard kosmetyczny',
+    issuerAndControl: 'Stowarzyszenie non-profit COSMOS-standard AISBL (założone przez 5 organizacji: ECOCERT, BDIH, Cosmebio, ICEA oraz Soil Association) – kontrolę prowadzą akredytowani audytorzy zewnętrzni.',
+    registryHowTo: 'Sprawdź obowiązkowy podpis jednostki bezpośrednio pod znakiem (np. „certified by Ecocert Greenlife”) i wyszukaj nazwę kosmetyku lub producenta w otwartej bazie COSMOS.',
+    registryBtnLabel: 'Wyszukaj kosmetyk w oficjalnej bazie COSMOS',
+    registryUrl: 'https://www.cosmos-standard.org/en/databases/',
+    meaning: 'Potwierdza ściśle określony udział surowców pochodzenia naturalnego i organicznego (dla COSMOS Organic min. 95% składników roślinnych z upraw eko) oraz zieloną chemię procesów produkcyjnych.',
     pros: [
-      'Jasne, publicznie dostępne kryteria i coroczny audyt niezależnej jednostki.',
-      'Oddziela kosmetyki z realną kontrolą składu od zwykłych deklaracji marketingowych „bio”.'
+      'Coroczny niezależny audyt receptury, dokumentacji surowcowej oraz linii produkcyjnej.',
+      'Skutecznie odróżnia prawdziwe kosmetyki organiczne od słoiczków z samym napisem „Bio/Natural” na froncie.'
     ],
     cons: [
-      'Kosmetyk certyfikowany jako organiczny może nadal zawierać naturalne olejki eteryczne, które u osób z alergią wymagają ostrożności.',
-      'Brak certyfikatu nie oznacza, że inny kosmetyk jest gorszy – wiele dobrych dermokosmetyków nie ubiega się o płatną certyfikację.'
+      'Certyfikowany kosmetyk organiczny może legalnie zawierać naturalne olejki eteryczne (np. Limonene, Linalool), które potrafią uczulać.',
+      'Brak płatnego logo COSMOS nie oznacza złego kosmetyku – wiele świetnych, tanich kremów aptecznych nie ubiega się o certyfikację.'
     ],
-    sourceLabel: 'Standard COSMOS (cosmos-standard.org)',
+    sourceLabel: 'COSMOS-standard AISBL',
     sourceUrl: 'https://www.cosmos-standard.org/',
     svg: `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="8" y="6" width="104" height="68" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/><circle cx="60" cy="34" r="17" fill="#0f766e"/><text x="60" y="37" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">COSMOS</text><text x="60" y="63" text-anchor="middle" font-size="8.5" font-weight="800" fill="#115e59">ORGANIC CERT</text></svg>`
   },
   {
-    id: 'cert-wlasny',
-    name: 'Znak własny (np. „Eko Gwarancja / 100% Natura”)',
-    badgeType: 'caution',
-    verdictLabel: 'Znak marketingowy producenta – wymaga weryfikacji',
-    issuer: 'Dział marketingu danego podmiotu (brak niezależnej jednostki certyfikującej)',
-    meaning: 'Element graficzny zaprojektowany bezpośrednio na potrzeby opakowania. Sam w sobie nie potwierdza przejścia zewnętrznego audytu jakościowego ani ekologicznego.',
+    id: 'cert-teraz-polska',
+    name: 'Godło Promocyjne „Teraz Polska”',
+    badgeType: 'verified',
+    verdictLabel: 'Godło Konkursowe Jakości Rynkowej (nie eko-certyfikat)',
+    issuerAndControl: 'Fundacja Polskiego Godła Promocyjnego – oceny dokonują niezależne komisje ekspertów branżowych, a laureatów zatwierdza Kapituła Konkursu.',
+    registryHowTo: 'Wpisz nazwę firmy lub nagrodzonego produktu w oficjalnym Katalogu Laureatów na stronie Fundacji, aby sprawdzić, czy licencja na posługiwanie się godłem jest aktualna.',
+    registryBtnLabel: 'Sprawdź w Katalogu Laureatów Teraz Polska',
+    registryUrl: 'https://terazpolska.pl/pl/laureaci',
+    meaning: 'Prestiżowe wyróżnienie promocyjno-rynkowe dla polskich produktów, usług i innowacji wyróżniających się konkurencyjnością i jakością wykonania.',
     pros: [
-      'Sam produkt może mimo to mieć poprawny skład – warto oceniać go po tabeli i INCI, nie po samym znaczku.'
+      'Przejrzysta, wieloetapowa procedura konkursowa prowadzona przez zewnętrzną fundację, a nie własny dział graficzny firmy.',
+      'Łatwa weryfikacja aktualnych laureatów w publicznym wykazie online.'
     ],
     cons: [
-      'Brak zewnętrznej kontroli i jasnych, publicznie weryfikowalnych kryteriów przyznania.',
-      'W świetle Dyrektywy UE 2024/825 stosowanie niezweryfikowanych własnych znaków ekologicznych jest ograniczane jako praktyka mogąca wprowadzać konsumentów w błąd.'
+      'To godło jakości rynkowej i pochodzenia – NIE jest certyfikatem rolnictwa ekologicznego, dietetycznym ani medycznym!',
+      'Produkt ze znakiem „Teraz Polska” (np. kabanosy czy słodycze) nadal trzeba ocenić pod kątem tabeli na 100 g i składu.'
     ],
-    sourceLabel: 'Dyrektywa (UE) 2024/825 / UOKiK',
+    sourceLabel: 'Fundacja Polskiego Godła Promocyjnego',
+    sourceUrl: 'https://terazpolska.pl/',
+    svg: `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="4" y="4" width="112" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><path d="M18 22 H102 V38 H18 Z" fill="#ffffff"/><path d="M18 38 H102 V54 H18 Z" fill="#dc2626"/><text x="60" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">TERAZ</text><text x="60" y="50" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">POLSKA</text><text x="60" y="67" text-anchor="middle" font-size="7" font-weight="700" fill="#64748b">GODŁO PROMOCYJNE</text></svg>`
+  },
+  {
+    id: 'cert-wlasny',
+    name: 'Znak własny (np. „Eko Gwarancja / 100% Bio Nature”)',
+    badgeType: 'caution',
+    verdictLabel: 'Dekoracja marketingowa producenta – brak audytu',
+    issuerAndControl: 'Nikt niezależny – grafikę projektuje i umieszcza na opakowaniu sam producent (lub agencja reklamowa) bez zewnętrznej kontroli laboratoryjnej.',
+    registryHowTo: 'Brak numeru licencji i brak jakiegokolwiek publicznego rejestru! Gdy na znaczku nie ma nazwy akredytowanej jednostki ani kodu (jak PL-EKO), zignoruj logo i sprawdź przepisy anty-greenwashingowe.',
+    registryBtnLabel: 'Zobacz zakaz własnych eko-znaczków (Dyrektywa UE 2024/825)',
+    registryUrl: 'https://eur-lex.europa.eu/eli/dir/2024/825/oj?locale=pl',
+    meaning: 'Autorska ilustracja przypominająca medal lub pieczęć jakości, mająca wywołać efekt zaufania bez ponoszenia rygorów niezależnej certyfikacji.',
+    pros: [
+      'Sam produkt w środku nie musi być zły – należy po prostu całkowicie pominąć znaczek i przeczytać skład z tyłu opakowania.'
+    ],
+    cons: [
+      'Zero zewnętrznej kontroli i brak jawnych kryteriów naukowych.',
+      'Szczególnie zdradliwe dla skanerów obrazu w telefonie (wizualnie przypomina prawdziwe logo ekologiczne).',
+      'Stosowanie własnych znaków zrównoważonego rozwoju bez certyfikacji zewnętrznej jest zakazywane na mocy Dyrektywy UE 2024/825.'
+    ],
+    sourceLabel: 'Urząd Ochrony Konkurencji i Konsumentów (UOKiK)',
     sourceUrl: 'https://uokik.gov.pl/',
     svg: `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="8" y="6" width="104" height="68" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/><circle cx="60" cy="40" r="24" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/><text x="60" y="38" text-anchor="middle" font-size="8" font-weight="900" fill="#78350f">EKO</text><text x="60" y="48" text-anchor="middle" font-size="6.5" font-weight="800" fill="#78350f">GWARANCJA</text></svg>`
   }
 ];
 
 /* =========================================================================
-   1C. BAZA PRODUKTÓW DO PLANERA ZAKUPÓW (Sklepy codzienne + Plusy/Minusy)
-   ========================================================================= */
-const PLANNER_PRODUCTS = [
-  {
-    id: 'plan-krem-ceramidowy',
-    name: 'Krem barierowy z ceramidami i niacynamidem (50 ml)',
-    category: 'kosmetyki',
-    categoryLabel: '✨ Kosmetyk · Krem do twarzy',
-    stores: ['Rossmann', 'Hebe'],
-    price: 29,
-    prefs: ['dobra-cena', 'bezzapachowy', 'prosty-sklad'],
-    ingredients: 'Aqua, Glycerin, Caprylic/Capric Triglyceride, Niacinamide (2%), Ceramide NP, Cholesterol, Panthenol, Squalane, Carbomer, Phenoxyethanol.',
-    pros: [
-      'Dobry stosunek jakości do ceny – zawiera sprawdzone składniki wspierające barierę skórną (ceramidy, niacynamid, pantenol).',
-      'Formuła bezzapachowa (brak Parfum i olejków eterycznych) – odpowiednia także dla skóry wrażliwej.'
-    ],
-    cons: [
-      'Bogatsza konsystencja z trójglicerydami – u osób z bardzo tłustą cerą może być bardziej odpowiedni na noc niż pod makijaż.',
-      'Nie posiada płatnego certyfikatu ekologicznego (co jednak pozwala utrzymać niższą cenę).'
-    ],
-    priceVerdict: 'Płacisz głównie za realne składniki aktywne, a nie za kosztowny marketing.',
-    sourceLabel: 'Baza CosIng (Komisja Europejska)',
-    sourceUrl: 'https://ec.europa.eu/growth/tools-databases/cosing/'
-  },
-  {
-    id: 'plan-krem-eko-premium',
-    name: 'Krem nawilżający „Botanica Organic” z certyfikatem COSMOS (50 ml)',
-    category: 'kosmetyki',
-    categoryLabel: '✨ Kosmetyk · Krem do twarzy',
-    stores: ['Hebe', 'Rossmann'],
-    price: 58,
-    prefs: ['certyfikat-lub-lek'],
-    ingredients: 'Aqua, Aloe Barbadensis Leaf Juice*, Butyrospermum Parkii Butter*, Simmondsia Chinensis Seed Oil*, Cetearyl Alcohol, Glycerin, Parfum (Natural Essential Oils), Limonene, Linalool.',
-    pros: [
-      'Posiada niezależny, weryfikowalny certyfikat COSMOS Organic potwierdzający pochodzenie surowców.',
-      'Przyjemne, naturalne emolienty (masło shea, olej jojoba) i szklany słoiczek łatwiejszy w recyklingu.'
-    ],
-    cons: [
-      'Wyższa cena (58 zł) częściowo wynika z kosztów certyfikacji i szklanego opakowania premium.',
-      'Zawiera naturalne olejki eteryczne (Limonene, Linalool) – przy cerze atopowej lub wrażliwej warto wcześniej wykonać próbę uczuleniową.'
-    ],
-    priceVerdict: 'Dopłacasz za niezależny certyfikat organiczny i opakowanie szklane – dobry wybór, jeśli to dla Ciebie priorytet, lecz podstawowe nawilżenie uzyskasz taniej.',
-    sourceLabel: 'Standard COSMOS / Baza CosIng',
-    sourceUrl: 'https://www.cosmos-standard.org/'
-  },
-  {
-    id: 'plan-krem-spf',
-    name: 'Lekki krem ochronny SPF 50+ bez zapachu (50 ml)',
-    category: 'kosmetyki',
-    categoryLabel: '✨ Kosmetyk · Ochrona UV',
-    stores: ['Rossmann', 'Hebe', 'Apteka'],
-    price: 39,
-    prefs: ['dobra-cena', 'bezzapachowy'],
-    ingredients: 'Aqua, Dibutyl Adipate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Glycerin, Tocopherol.',
-    pros: [
-      'Nowoczesne, fotostabilne filtry organiczne zapewniające wysoką ochronę UVA i UVB.',
-      'Brak substancji zapachowych – mniejsze ryzyko szczypania w okolicy oczu.'
-    ],
-    cons: [
-      'Wymaga nakładania odpowiedniej ilości (ok. 1–1,25 ml na twarz) i reaplikacji przy długiej ekspozycji na słońce.',
-      'Przy cerze mieszanej może wymagać przypudrowania po ok. 15 minutach.'
-    ],
-    priceVerdict: 'Rozsądna cena w klasie nowoczesnych filtrów SPF 50+ (często porównywalny skład do kremów aptecznych za 80+ zł).',
-    sourceLabel: 'Baza CosIng / Zalecenia dermatologiczne UV',
-    sourceUrl: 'https://ec.europa.eu/growth/tools-databases/cosing/'
-  },
-  {
-    id: 'plan-lek-magnez',
-    name: 'MagneLek B6 100 mg – Produkt leczniczy OTC (50 tabl.)',
-    category: 'leki',
-    categoryLabel: '💊 Lek (Produkt leczniczy OTC)',
-    stores: ['Apteka'],
-    price: 24,
-    prefs: ['dobra-cena', 'certyfikat-lub-lek', 'prosty-sklad'],
-    ingredients: 'Substancje czynne: Magnezu mleczan dwuwodny (48 mg jonów Mg²⁺), Pirydoksyny chlorowodorek (5 mg). Substancje pomocnicze wg ChPL.',
-    pros: [
-      'Status leku (URPL) – potwierdzona badaniami dawka i jakość każdej partii.',
-      'Dobrze przyswajalna forma organiczna (mleczan magnezu) w przystępnej cenie.'
-    ],
-    cons: [
-      'Dostępny wyłącznie w aptece (lub punkcie aptecznym).',
-      'Jak każdy lek wymaga zapoznania się z przeciwwskazaniami w ulotce (np. choroby nerek).'
-    ],
-    priceVerdict: 'Wysoka przewidywalność składu i dawki – często korzystniejszy koszt realnie przyswojonego magnezu niż w suplementach.',
-    sourceLabel: 'Rejestr Produktów Leczniczych (URPL)',
-    sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
-  },
-  {
-    id: 'plan-lek-witd',
-    name: 'Witamina D3 2000 IU – Produkt leczniczy OTC (60 tabl.)',
-    category: 'leki',
-    categoryLabel: '💊 Lek (Produkt leczniczy OTC)',
-    stores: ['Apteka'],
-    price: 22,
-    prefs: ['dobra-cena', 'certyfikat-lub-lek', 'prosty-sklad'],
-    ingredients: 'Substancja czynna: Cholekalcyferol (witamina D3) 50 µg (2000 IU).',
-    pros: [
-      'Status produktu leczniczego zapewnia kontrolę stabilności witaminy D3 do końca terminu ważności.',
-      'Dawka 2000 IU odpowiada standardowym rekomendacjom profilaktycznym dla większości dorosłych w Polsce w okresie jesienno-zimowym.'
-    ],
-    cons: [
-      'W przypadku stwierdzonego dużego niedoboru dawkę należy dobrać indywidualnie z lekarzem na podstawie badania 25(OH)D.',
-      'Wymaga przyjmowania z posiłkiem zawierającym tłuszcz dla lepszego wchłaniania.'
-    ],
-    priceVerdict: 'Bardzo korzystny koszt miesięcznej suplementacji przy pełnej kontroli farmaceutycznej.',
-    sourceLabel: 'Wytyczne suplementacji wit. D w Polsce / URPL',
-    sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
-  },
-  {
-    id: 'plan-supl-omega',
-    name: 'Suplement Omega-3 (EPA 330 mg / DHA 220 mg, wskaźnik TOTOX < 10)',
-    category: 'suplementy',
-    categoryLabel: '🧴 Suplement diety',
-    stores: ['Apteka', 'Rossmann'],
-    price: 45,
-    prefs: ['prosty-sklad'],
-    ingredients: 'Olej z ryb pelagicznych standaryzowany na 65% kwasów Omega-3 (EPA 330 mg, DHA 220 mg w 1 kapsułce), przeciwutleniacz: mieszanina tokoferoli (witamina E), żelatyna.',
-    pros: [
-      'Jawnie podana konkretna zawartość EPA i DHA (nie tylko ogólna masa oleju rybiego) oraz niski parametr świeżości oleju (TOTOX).',
-      'Przydatne uzupełnienie diety u osób rzadko jedzących tłuste ryby morskie.'
-    ],
-    cons: [
-      'Ma status suplementu diety (żywności), a nie leku – jakość zależy od transparentności i badań udostępnianych przez producenta.',
-      'Kapsułka żelatynowa nie jest odpowiednia dla wegan (alternatywa: olej z mikroalg).'
-    ],
-    priceVerdict: 'Wyższa cena niż najtańsze kapsułki z marketu, ale wyższe stężenie realnego EPA+DHA w jednej kapsułce.',
-    sourceLabel: 'Opinie naukowe EFSA ws. EPA i DHA',
-    sourceUrl: 'https://www.efsa.europa.eu/'
-  },
-  {
-    id: 'plan-zywnosc-skyr',
-    name: 'Jogurt naturalny typu Skyr (150 g)',
-    category: 'zywnosc',
-    categoryLabel: '🥗 Żywność · Nabiał',
-    stores: ['Biedronka', 'Lidl'],
-    price: 3.5,
-    prefs: ['dobra-cena', 'prosty-sklad'],
-    ingredients: 'Mleko pasteryzowane odtłuszczone, żywe kultury bakterii jogurtowych. Wartość w 100 g: 64 kcal, Białko 12 g, Cukry 4,1 g (wyłącznie naturalna laktoza).',
-    pros: [
-      'Bardzo krótki, przejrzysty skład (tylko 2 składniki) i wysoka zawartość białka (18 g w kubeczku).',
-      'Bardzo niski koszt porcji białka bez dopłaty za etykiety „Protein / Fit”.'
-    ],
-    cons: [
-      'Zawiera naturalną laktozę (osoby z nietolerancją powinny wybrać wariant bez laktozy).',
-      'Kwaśny, neutralny smak – wymaga samodzielnego dodania owoców lub orzechów zamiast gotowego wsadu.'
-    ],
-    priceVerdict: 'Jeden z najlepszych stosunków wartości odżywczej do ceny w codziennych dyskontach.',
-    sourceLabel: 'NCEŻ – Narodowe Centrum Edukacji Żywieniowej',
-    sourceUrl: 'https://ncez.pzh.gov.pl/'
-  },
-  {
-    id: 'plan-zywnosc-mus-eko',
-    name: 'Mus owocowy „Jabłko-Porzeczka” EKO (100 g, z E300/E440)',
-    category: 'zywnosc',
-    categoryLabel: '🥗 Żywność · Przekąski',
-    stores: ['Biedronka', 'Lidl', 'Rossmann'],
-    price: 4.5,
-    prefs: ['dobra-cena', 'certyfikat-lub-lek', 'prosty-sklad'],
-    ingredients: 'Przecier jabłkowy* (75%), przecier z czarnej porzeczki* (24%), substancja żelująca: E440 (pektyny), regulator kwasowości: E330, przeciwutleniacz: E300 (witamina C). *Certyfikat PL-EKO-01.',
-    pros: [
-      '99% owoców, oficjalny unijny certyfikat Euroliścia (PL-EKO-01) i bezpieczne dodatki (witamina C i pektyny).',
-      'Uczciwa etykieta bez wyolbrzymionych haseł marketingowych.'
-    ],
-    cons: [
-      'Rozdrobnione owoce sycą krócej niż całe jabłko i mają wyższy indeks glikemiczny.',
-      'W cenie ok. 4,50 zł za 100 g jest droższy niż zakup świeżych jabłek luzem (płacisz za wygodę podania i certyfikat EKO).'
-    ],
-    priceVerdict: 'Dobra, uczciwa przekąska w podróży; na co dzień w domu korzystniej cenowo i zdrowotnie wypadają całe owoce.',
-    sourceLabel: 'EFSA / Rozporządzenie (UE) 2018/848',
-    sourceUrl: 'https://agriculture.ec.europa.eu/farming/organic-farming/organic-logo_pl'
-  }
-];
-
-/* =========================================================================
-   2. BAZA 12 PYTAŃ QUIZOWYCH (3 KATEGORIE)
+   3. BAZA 12 PYTAŃ QUIZOWYCH (Krótkie, mocne puenty w stylu Duolingo + linki)
    ========================================================================= */
 const CATEGORY_LABELS = {
-  odzywianie: 'Zdrowe odżywianie i etykiety',
   chemia: 'Chemia bez strachu',
-  prawo: 'Prawo, certyfikaty i manipulacje'
+  odzywianie: 'Żywienie i pułapki w tabelach',
+  prawo: 'Prawo, badania i certyfikaty'
 };
 
 const QUESTIONS = [
-  // Kategoria A: Zdrowe odżywianie i pułapki w tabelach
+  // Kategoria: Chemia bez strachu
   {
     id: 1,
-    category: 'odzywianie',
+    category: 'chemia',
     type: 'Jednokrotny wybór',
-    question: 'Na płatkach śniadaniowych widzisz wielki napis „Bez dodatku cukru”. Co to dokładnie oznacza?',
+    question: 'W składzie musu owocowego widzisz dodatek E300. Co dokładnie kryje się pod tym kodem?',
     options: [
-      'Produkt ma 0 g cukru w 100 g.',
-      'Nie dosypano cukru ani substancji słodzących, ale produkt może zawierać dużo cukru naturalnie (np. z suszonych owoców).',
-      'Produkt jest słodzony wyłącznie cukrem trzcinowym lub miodem.'
+      'Syntetyczny konserwant zakazany w żywności dla dzieci.',
+      'Kwas L-askorbinowy, czyli witamina C chroniąca owoce przed utlenianiem.',
+      'Sztuczny barwnik azowy.'
     ],
     correctIndex: 1,
-    explanation: 'Prawo zabrania wtedy dodawania cukrów (w tym miodu i syropów), ale producent może użyć np. koncentratu soku owocowego lub daktyli. Zawsze sprawdzaj wiersz „w tym cukry” w tabeli wartości odżywczych.',
-    source: 'Rozporządzenie (WE) nr 1924/2006'
+    explanation: 'Zasada naukowa: Kod „E” to europejski numer substancji przebadanej przez EFSA, a nie synonim trucizny. E300 to zwykła witamina C, która hamuje brązowienie przetartych owoców.',
+    source: 'EFSA – Baza dodatków do żywności (E)',
+    sourceUrl: 'https://www.efsa.europa.eu/en/topics/topic/food-additives'
   },
   {
     id: 2,
-    category: 'odzywianie',
-    type: 'Jednokrotny wybór',
-    question: 'W jakiej kolejności wypisane są składniki na etykiecie produktu spożywczego?',
-    options: [
-      'Alfabetycznej.',
-      'Od najzdrowszych do najmniej zdrowych.',
-      'Malejącej – od składnika, którego jest wagowo najwięcej, do tego, którego jest najmniej.'
-    ],
-    correctIndex: 2,
-    explanation: 'Składniki podaje się w kolejności malejącej według masy w momencie ich użycia. Jeśli cukier lub syrop glukozowo-fruktozowy jest na 1. lub 2. miejscu, stanowi fundament tego produktu.',
-    source: 'Rozporządzenie (UE) nr 1169/2011'
+    category: 'chemia',
+    type: 'Prawda / Mit',
+    question: 'Woda alkaliczna o pH 9,5 skutecznie „odkwasza krew” i usuwa toksyny z organizmu.',
+    options: ['Prawda', 'Mit'],
+    correctIndex: 1,
+    explanation: 'Zasada naukowa: Kwas solny w żołądku (pH 1,5–2) natychmiast zobojętnia zasadową wodę. Stałe pH krwi (7,35–7,45) utrzymują płuca i nerki, a nie pH napoju.',
+    source: 'Fizjologia równowagi kwasowo-zasadowej (NCBI)',
+    sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK507807/'
   },
   {
     id: 3,
-    category: 'odzywianie',
+    category: 'chemia',
     type: 'Prawda / Mit',
-    question: 'Produkt z napisem „Light” zawsze ma bardzo mało kalorii i świetnie nadaje się na dietę redukcyjną.',
+    question: 'Naturalne składniki roślinne w kosmetykach są zawsze bezpieczniejsze i rzadziej uczulają niż związki syntetyczne.',
     options: ['Prawda', 'Mit'],
     correctIndex: 1,
-    explanation: 'Oświadczenie „light” oznacza jedynie, że wartość energetyczną (lub wybrany składnik, np. tłuszcz) obniżono o co najmniej 30% względem podobnego produktu. Majonez „light” nadal może mieć ponad 300–400 kcal w 100 g, a jogurt „0% tłuszczu” bywa dosładzany cukrem.',
-    source: 'Rozporządzenie (WE) nr 1924/2006'
+    explanation: 'Zasada naukowa: O działaniu i ryzyku alergii decyduje budowa cząsteczki oraz jej dawka, a nie pochodzenie. Naturalne olejki eteryczne (np. Limonene) po utlenieniu należą do częstych alergenów skórnych.',
+    source: 'Baza składników kosmetycznych CosIng (KE)',
+    sourceUrl: 'https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en'
   },
   {
     id: 4,
-    category: 'odzywianie',
-    type: 'Jednokrotny wybór',
-    question: 'Chcesz uczciwie porównać zawartość cukru w dwóch różnych jogurtach na półce sklepowej. Na którą kolumnę w tabeli powinieneś spojrzeć?',
-    options: [
-      'Wartość w 1 porcji, bo każdy producent liczy porcję tak samo.',
-      'Wartość w 100 g lub 100 ml produktu.',
-      'Procent referencyjnej wartości spożycia (% RWS) na froncie opakowania.'
-    ],
-    correctIndex: 1,
-    explanation: 'Producenci sami ustalają wielkość „sugerowanej porcji” (często zaniżonej, np. 1/3 opakowania). Tylko obowiązkowa kolumna na 100 g / 100 ml daje uczciwe porównanie dwóch produktów.',
-    source: 'Rozporządzenie (UE) nr 1169/2011'
-  },
-
-  // Kategoria B: Chemia bez strachu
-  {
-    id: 5,
     category: 'chemia',
     type: 'Jednokrotny wybór',
-    question: 'W składzie soku owocowego widzisz tajemniczy dodatek E300. Co kryje się pod tym symbolem?',
+    question: 'Dlaczego w lekach z magnezem często łączy się organiczny mleczan magnezu z witaminą B6 zamiast samego tlenku magnezu?',
     options: [
-      'Syntetyczny konserwant zakazany dla dzieci.',
-      'Kwas askorbinowy, czyli zwykła witamina C.',
-      'Barwnik z ropy naftowej.'
+      'Wyłącznie dla ładniejszego smaku tabletki.',
+      'Sól organiczna dobrze rozpuszcza się w wodzie, a witamina B6 zwiększa wchłanianie i transport jonów Mg²⁺ do komórek.',
+      'Tlenek magnezu jest prawnie zakazany w Europie.'
     ],
     correctIndex: 1,
-    explanation: 'Symbol „E” oznacza, że substancja przeszła ocenę bezpieczeństwa w Europie (EFSA) i ma swój numer identyfikacyjny. E300 to witamina C, która chroni sok przed brązowieniem.',
-    source: 'Baza dodatków do żywności EFSA'
+    explanation: 'Zasada naukowa: Nieorganiczny tlenek magnezu wchłania się tylko w ok. 4%, podczas gdy rozpuszczalny mleczan w parze z pirydoksyną (B6) zapewnia wielokrotnie wyższą biodostępność komórkową.',
+    source: 'Przegląd biodostępności soli magnezu (PubMed Central)',
+    sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6683096/'
+  },
+
+  // Kategoria: Żywienie i pułapki w tabelach
+  {
+    id: 5,
+    category: 'odzywianie',
+    type: 'Jednokrotny wybór',
+    question: 'Na batonie widnieje hasło „Bez dodatku cukru”. Co to oznacza dla poziomu glukozy we krwi?',
+    options: [
+      'Baton ma 0 g cukrów i nie podnosi glukozy.',
+      'Nie dosypano sacharozy, ale produkt może zawierać ponad 40% cukrów prostych z pasty daktylowej lub syropu z agawy.',
+      'Baton zawiera wyłącznie białko i błonnik.'
+    ],
+    correctIndex: 1,
+    explanation: 'Zasada naukowa: Cząsteczki glukozy i fruktozy z rozdrobnionych daktyli podnoszą glikemię tak samo jak zwykły cukier. Zawsze sprawdzaj wiersz „w tym cukry” w tabeli na 100 g.',
+    source: 'Rozporządzenie (WE) nr 1924/2006 (EUR-Lex)',
+    sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2006/1924/oj?locale=pl'
   },
   {
     id: 6,
-    category: 'chemia',
-    type: 'Prawda / Mit',
-    question: 'Woda alkaliczna (o wysokim pH, np. 9.0) skutecznie „odkwasza organizm” i chroni przed chorobami.',
-    options: ['Prawda', 'Mit'],
+    category: 'odzywianie',
+    type: 'Jednokrotny wybór',
+    question: 'W jakiej kolejności prawo nakazuje wymieniać składniki na etykiecie żywności?',
+    options: [
+      'Alfabetycznej.',
+      'Malejącej – od składnika o największej masie do tego, którego użyto najmniej.',
+      'Dowolnej, wybranej przez dział marketingu.'
+    ],
     correctIndex: 1,
-    explanation: 'Kwas solny w żołądku błyskawicznie neutralizuje zasadową wodę. Prawidłowe pH krwi (7,35–7,45) regulują nerki i płuca – u zdrowego człowieka dieta ani woda nie zmieniają pH krwi.',
-    source: 'Podstawy fizjologii człowieka'
+    explanation: 'Zasada naukowa: Pierwsze 3 pozycje na liście stanowią główną masę produktu. W kosmetykach (INCI) zasada malejąca obowiązuje powyżej 1%, a składniki poniżej 1% mogą stać w dowolnej kolejności.',
+    source: 'Rozporządzenie (UE) nr 1169/2011 (EUR-Lex)',
+    sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2011/1169/oj?locale=pl'
   },
   {
     id: 7,
-    category: 'chemia',
+    category: 'odzywianie',
     type: 'Prawda / Mit',
-    question: 'Składniki pochodzenia naturalnego w kosmetykach i żywności są zawsze bezpieczniejsze i mniej uczulające niż składniki syntetyczne.',
+    question: 'Produkt oznaczony jako „Light” jest z definicji niskokaloryczny.',
     options: ['Prawda', 'Mit'],
     correctIndex: 1,
-    explanation: 'Natura produkuje zarówno bezpieczne substancje, jak i silne alergeny czy toksyny (np. jad kiełbasiany, olejki eteryczne). O bezpieczeństwie decyduje konkretna cząsteczka i jej dawka, a nie samo pochodzenie.',
-    source: 'Zasada Paracelsusa / toksykologia'
+    explanation: 'Zasada naukowa: „Light” oznacza jedynie obniżenie kalorii lub np. tłuszczu o min. 30% względem wersji bazowej. Majonez czy ser „light” nadal może dostarczać ponad 350 kcal w 100 g.',
+    source: 'Rozporządzenie (WE) nr 1924/2006 (EUR-Lex)',
+    sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2006/1924/oj?locale=pl'
   },
   {
     id: 8,
-    category: 'chemia',
+    category: 'odzywianie',
     type: 'Jednokrotny wybór',
-    question: 'Producent chwali się na etykiecie, że jego produkt jest „w 100% wolny od chemii”. Jak nauka ocenia takie hasło?',
+    question: 'Która wartość na opakowaniu pozwala rzetelnie porównać dwa batony lub jogurty przy półce?',
     options: [
-      'To znak najwyższej czystości ekologicznej.',
-      'To fizycznie niemożliwe – woda, witaminy i białka to też związki chemiczne.',
-      'Oznacza to jedynie, że produkt nie zawiera wody.'
+      'Kalorie „w 1 porcji” na froncie opakowania.',
+      'Obowiązkowa kolumna wartości odżywczych w 100 g lub 100 ml.',
+      'Wielkość czcionki napisu „Fit”.'
     ],
     correctIndex: 1,
-    explanation: 'Cała materia (w tym nasze ciało i ekologiczne jabłko) składa się ze związków chemicznych. Hasło „bez chemii” to klasyczny chwyt wykorzystujący lęk przed słowem „chemia” (chemofobię).',
-    source: 'Polskie Towarzystwo Chemiczne / komunikacja nauki'
+    explanation: 'Zasada naukowa: Wielkość „sugerowanej porcji” ustala sam producent (często dzieląc baton na pół). Tylko przeliczenie na 100 g daje wspólny mianownik dla każdego produktu.',
+    source: 'Narodowe Centrum Edukacji Żywieniowej (NCEŻ)',
+    sourceUrl: 'https://ncez.pzh.gov.pl/abc-zywienia/zasady-zdrowego-zywienia/jak-czytac-etykiety-produktow-spozywczych/'
   },
 
-  // Kategoria C: Prawo, certyfikaty i manipulacje marketingowe
+  // Kategoria: Prawo, badania i certyfikaty
   {
     id: 9,
     category: 'prawo',
     type: 'Jednokrotny wybór',
-    question: 'Czym pod względem prawa różni się suplement diety od leku (produktu leczniczego)?',
+    question: 'Czym w świetle prawa i dowodów naukowych różni się suplement diety od leku bez recepty (OTC)?',
     options: [
-      'Suplement jest po prostu tańszą wersją leku bez recepty i ma takie same badania skuteczności.',
-      'Suplement to środek spożywczy – przed sprzedażą nie musi mieć badań klinicznych potwierdzających, że działa.',
-      'Nie ma żadnej różnicy, oba kontroluje wyłącznie Urząd Rejestracji Produktów Leczniczych.'
+      'Suplement ma takie same badania kliniczne skuteczności jak lek, tylko jest tańszy.',
+      'Suplement to środek spożywczy zgłaszany do GIS – przed sprzedażą nie musi udowadniać skuteczności leczenia w badaniach klinicznych.',
+      'Oba rejestruje i bada klinicznie URPL.'
     ],
     correctIndex: 1,
-    explanation: 'Lek musi udowodnić skuteczność i bezpieczeństwo w badaniach przed dopuszczeniem do obrotu. Suplement diety traktuje się jak żywność – wystarczy powiadomić GIS o zamiarze sprzedaży.',
-    source: 'Ustawa o bezpieczeństwie żywności i żywienia; Prawo farmaceutyczne'
+    explanation: 'Zasada naukowa: Lek (URPL/GIF) przechodzi rygorystyczną rejestrację skuteczności i stabilności dawki. Suplement diety podlega prawu żywnościowemu i nie ma prawa obiecywać leczenia chorób.',
+    source: 'Rejestr Produktów Leczniczych (URPL)',
+    sourceUrl: 'https://rejestry.ezdrowie.gov.pl/rpl/search/public'
   },
   {
     id: 10,
     category: 'prawo',
     type: 'Jednokrotny wybór',
-    question: 'Na kremie widnieje napis „Przebadany dermatologicznie”. Co ten napis realnie gwarantuje?',
+    question: 'Co w praktyce oznacza napis „Przebadany dermatologicznie” na kremie bez podania szczegółów badania?',
     options: [
-      'Że krem na pewno nikogo nie uczuli i leczy trądzik.',
-      'Że produkt przeszedł obowiązkowe testy w państwowym instytucie medycznym.',
-      'Wyłącznie to, że wykonano test z udziałem dermatologa – brak informacji o skali testu, grupie badanych i wynikach.'
+      'Gwarancję, że krem nie uczuli żadnego alergika.',
+      'Zatwierdzenie leku przez Ministerstwo Zdrowia.',
+      'Jedynie wykonanie testu z udziałem dermatologa – bez informacji o wielkości grupy i szczegółowych wynikach.'
     ],
     correctIndex: 2,
-    explanation: 'To jedno z najczęstszych pustych haseł marketingowych. Każdy kosmetyk sprzedawany w UE i tak musi mieć ocenę bezpieczeństwa, a samo hasło „przebadany” nie mówi nic o jego przewadze nad innymi.',
-    source: 'Rozporządzenie (WE) nr 1223/2009 i (UE) nr 655/2013'
+    explanation: 'Zasada naukowa: Każdy kosmetyk w UE musi przejść ocenę bezpieczeństwa przed wejściem do obrotu. Ogólne hasło „przebadany” nie zwalnia z czytania alergenów na końcu listy INCI.',
+    source: 'Rozporządzenie (WE) nr 1223/2009 (EUR-Lex)',
+    sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2009/1223/oj?locale=pl'
   },
   {
     id: 11,
     category: 'prawo',
     type: 'Jednokrotny wybór',
-    question: 'Twój ulubiony influencer wrzuca relację, w której chwali nowy suplement i podaje swój kod rabatowy, ale nie zaznacza, że to reklama. Co na to prawo i UOKiK?',
+    question: 'Influencer poleca suplement „na stres” i podaje swój kod rabatowy -20%, ale nie oznacza relacji jako #reklama. Jak ocenia to UOKiK?',
     options: [
-      'Wszystko jest w porządku, o ile influencer naprawdę lubi ten produkt.',
-      'To kryptoreklama – twórca ma obowiązek wyraźnie i czytelnie oznaczyć współpracę (np. #reklama, #współpracapłatna).',
-      'Obowiązek oznaczania dotyczy tylko reklam w telewizji, nie na TikToku ani Instagramie.'
+      'To dozwolone, jeśli twórca sam bierze te kapsułki.',
+      'To niedozwolona kryptoreklama – kod z prowizją wymaga jednoznacznego oznaczenia współpracy komercyjnej.',
+      'Prawo reklamowe nie działa w mediach społecznościowych.'
     ],
     correctIndex: 1,
-    explanation: 'Zgodnie z wytycznymi Prezesa UOKiK każda korzyść materialna (pieniądze, paczka PR, prowizja z kodu rabatowego) wymaga jasnego, widocznego oznaczenia komercyjnego charakteru posta.',
-    source: 'Rekomendacje Prezesa UOKiK ws. oznaczania treści reklamowych'
+    explanation: 'Zasada prawna: Każda korzyść materialna (wynagrodzenie, prowizja z kodu, prezent PR) musi być oznaczona czytelnie i po polsku (np. #reklama), aby odbiorca wiedział, że ogląda przekaz handlowy.',
+    source: 'Rekomendacje Prezesa UOKiK dot. influencerów',
+    sourceUrl: 'https://rekomendacje.uokik.gov.pl/'
   },
   {
     id: 12,
     category: 'prawo',
     type: 'Jednokrotny wybór',
-    question: 'Który z poniższych znaków na opakowaniu żywności jest oficjalnym, prawnie kontrolowanym certyfikatem ekologicznym w Unii Europejskiej?',
+    question: 'Po czym poznasz autentyczny certyfikat żywności ekologicznej UE, którego nie podrobi zwykła grafika?',
     options: [
-      'Zielony listek z białych gwiazdek (Euroliść) z numerem jednostki certyfikującej (np. PL-EKO-01).',
-      'Złoty medal „100% Eko Wybór Natury” zaprojektowany przez producenta.',
-      'Napis „Przyjazne planecie” wydrukowany zieloną czcionką na brązowym papierze.'
+      'Po obecności Euroliścia (12 gwiazdek) wraz z kodem jednostki certyfikującej (np. PL-EKO-01), możliwym do sprawdzenia w rejestrze.',
+      'Po złotym medalu „100% Eko Gwarancja” na zielonym tle.',
+      'Po samym słowie „Naturalny” na froncie.'
     ],
     correctIndex: 0,
-    explanation: 'Tylko Euroliść z kodem jednostki certyfikującej gwarantuje, że produkt spełnia rygorystyczne normy rolnictwa ekologicznego UE. Własne „zielone pieczątki” bez niezależnego systemu certyfikacji są zakazane przez unijną dyrektywę anty-greenwashingową.',
-    source: 'Rozporządzenie (UE) 2018/848; Dyrektywa (UE) 2024/825'
+    explanation: 'Zasada jakości: Nawet aparat w telefonie może pomylić podobne obrazki, dlatego prawdziwy certyfikat weryfikuje się po kodzie akredytowanej jednostki (np. PL-EKO-01 w wykazie IJHARS). Własne eko-znaczki ogranicza Dyrektywa UE 2024/825.',
+    source: 'Dyrektywa (UE) 2024/825 i wykaz IJHARS',
+    sourceUrl: 'https://www.gov.pl/web/ijhars/jednostki-certyfikujace'
   }
 ];
 
 /* =========================================================================
-   3. AUTORSKIE MAKIETY OPAKOWAŃ SVG
-   WSKAZÓWKA: Gdy Karolina przygotuje pliki PNG (np. assets/krem.png),
-   możesz w funkcji poniżej zwrócić po prostu:
-   `<img src="assets/${productId}.png" alt="..." class="w-full h-full object-contain" />`
+   4. MINI-TEST KONTROLNY „PRZED I PO” (SMART – 3 PYTANIA) + ETAP ROZWOJU 2027
+   ========================================================================= */
+const PREPOST_QUESTIONS = [
+  {
+    id: 'pp-1',
+    pillar: '🧪 Chemia',
+    question: '1. Co kryje się pod symbolem E300 w składzie musu owocowego?',
+    options: [
+      'Syntetyczny konserwant przedłużający trwałość o rok',
+      'Kwas L-askorbinowy, czyli zwykła witamina C chroniąca owoce przed utlenianiem',
+      'Sztuczny barwnik wymagający ostrzeżenia'
+    ],
+    correctIndex: 1,
+    takeaway: 'E300 to kwas L-askorbinowy (witamina C) – przebadany przez EFSA przeciwutleniacz.'
+  },
+  {
+    id: 'pp-2',
+    pillar: '⚖️ Prawo i badania',
+    question: '2. Który produkt musiał przed wejściem na rynek udowodnić skuteczność działania i stabilność dawki w URPL?',
+    options: [
+      'Zarówno suplement diety, jak i lek bez recepty (OTC)',
+      'Suplement diety wpisany do wykazu GIS',
+      'Wyłącznie produkt leczniczy (lek), np. z organicznym mleczanem magnezu'
+    ],
+    correctIndex: 2,
+    takeaway: 'Tylko produkt leczniczy przechodzi rejestrację skuteczności i jakości w URPL; suplement to prawnie żywność (GIS).'
+  },
+  {
+    id: 'pp-3',
+    pillar: '🏅 Certyfikaty i INCI',
+    question: '3. Co mówi prawo o własnym znaczku „Eko Gwarancja” na kremie i procentach składników w liście INCI?',
+    options: [
+      'Własny znaczek to tylko grafika bez audytu (sprawdzaj numer w rejestrze), a INCI podaje kolejność (>1%), lecz nie dokładne stężenia %',
+      'Każdy zielony znaczek potwierdza audyt UE, a INCI zawsze podaje dokładne procenty wszystkich składników',
+      'Napis „100% bez chemii” gwarantuje brak alergenów zapachowych'
+    ],
+    correctIndex: 0,
+    takeaway: 'Prawdziwy certyfikat weryfikujemy po kodzie w rejestrze (np. PL-EKO-01 / COSMOS), a lista INCI nie ujawnia dokładnych stężeń procentowych.'
+  }
+];
+
+const ROADMAP_SUBSTANCES = {
+  paracetamol: {
+    molecule: 'Paracetamol (N-acetylo-p-aminofenol, CAS: 103-90-2) · Dawka: 500 mg',
+    mechanism: 'Hamuje syntezę prostaglandyn w ośrodkowym układzie nerwowym – działa przeciwbólowo i przeciwgorączkowo dokładnie tak samo niezależnie od koloru pudełka.',
+    brandExample: 'Markowy lek z reklamy TV (500 mg, 12 tabl.): ~16–22 zł',
+    genericExample: 'Lek generyczny pod nazwą substancji czynnej (500 mg, 12–20 tabl.): ~5–8 zł',
+    lesson: 'Oba produkty są zarejestrowanymi lekami OTC w URPL (standard GMP). Różnica ponad 60% ceny wynika wyłącznie z budżetu reklamowego marki, a nie z budowy cząsteczki.'
+  },
+  niacynamid: {
+    molecule: 'Niacynamid (Amid kwasu nikotynowego / Witamina B3, INCI: Niacinamide) · Stężenie: 5%',
+    mechanism: 'Reguluje wydzielanie sebum, wspiera syntezę ceramidów w barierze naskórkowej i łagodzi zaczerwienienia (potwierdzone klinicznie już w stężeniach 2–5%).',
+    brandExample: 'Designerskie „Eko-Serum Premium” z zapachami (30 ml): ~89–129 zł',
+    genericExample: 'Proste serum/krem dermokosmetyczny z 5% Niacynamidem bez zapachu (30–50 ml): ~22–32 zł',
+    lesson: 'W kosmetykach warto szukać dobrowolnie zadeklarowanego stężenia (np. 5% Niacinamide) i braku alergenów zapachowych (Limonene/Linalool) zamiast dopłacać za „botaniczny” marketing.'
+  },
+  'mleczan-mg': {
+    molecule: 'Magnezu mleczan dwuwodny (48 mg jonów Mg²⁺) + Pirydoksyny chlorowodorek (5 mg wit. B6)',
+    mechanism: 'Rozpuszczalna sól organiczna dostarcza wolnych jonów Mg²⁺, a witamina B6 zwiększa ich wychwyt przez komórki układu nerwowego i mięśni.',
+    brandExample: 'Intensywnie reklamowany suplement z tlenkiem magnezu (MgO): ~35–49 zł (niska biodostępność)',
+    genericExample: 'Niebrandowany / generyczny Produkt Leczniczy OTC z mleczanem lub cytrynianem + B6: ~15–22 zł',
+    lesson: 'Porównywarka 2027 przeliczy cenę za 100 mg realnie przyswajalnych jonów Mg²⁺ w statusie leku, odrzucając pozorne oszczędności na słabo rozpuszczalnym tlenku.'
+  }
+};
+
+/* =========================================================================
+   5. AUTORSKIE MAKIETY OPAKOWAŃ SVG
    ========================================================================= */
 function getProductSVG(productId) {
   switch (productId) {
@@ -931,7 +1075,7 @@ function getProductSVG(productId) {
           <text x="160" y="218" text-anchor="middle" font-size="8.5" font-weight="700" fill="#dcfce7">• BEZ PARABENÓW • NATURALNY •</text>
           <text x="160" y="248" text-anchor="middle" font-size="10" font-weight="600" fill="#3f6212">Krem nawilżający z aloesem</text>
           <line x1="80" y1="262" x2="240" y2="262" stroke="#bbf7d0" stroke-width="1.5"/>
-          <text x="160" y="280" text-anchor="middle" font-size="7" font-weight="700" fill="#475569">SKŁADNIKI (INCI):</text>
+          <text x="160" y="280" text-anchor="middle" font-size="7" font-weight="700" fill="#475569">SKŁADNIKI (INCI – bez podanych %):</text>
           <text x="160" y="292" text-anchor="middle" font-size="6.5" fill="#64748b">Aqua, Butyrospermum Parkii Butter,</text>
           <text x="160" y="302" text-anchor="middle" font-size="6.5" fill="#64748b">Phenoxyethanol, Parfum, Limonene, Linalool</text>
           <text x="160" y="317" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">50 ml</text>
@@ -986,8 +1130,8 @@ function getProductSVG(productId) {
           <text x="62" y="302" font-size="8.5" fill="#334155"><tspan font-weight="700">Skład:</tspan> pasta daktylowa (45%), syrop z agawy,</text>
           <text x="62" y="314" font-size="8.5" fill="#334155">olej palmowy, płatki owsiane, kakao.</text>
           <line x1="62" y1="325" x2="258" y2="325" stroke="#e2e8f0" stroke-width="1.5"/>
-          <text x="62" y="341" font-size="9" font-weight="700" fill="#475569">Wartość w 100 g: 467 kcal</text>
-          <text x="62" y="356" font-size="9.5" font-weight="900" fill="#dc2626">w tym CUKRY: 42 g / 100 g!</text>
+          <text x="62" y="341" font-size="9" font-weight="700" fill="#475569">Wartość w 100 g: 467 kcal (białko 4 g)</text>
+          <text x="62" y="356" font-size="9.5" font-weight="900" fill="#dc2626">w tym CUKRY PROSTE: 42 g / 100 g!</text>
         </svg>
       `;
 
@@ -1045,31 +1189,58 @@ function getProductSVG(productId) {
   }
 }
 
-const STORAGE_KEY = 'etykieta_bez_sciemy_state_v2';
+/* =========================================================================
+   6. STAN APLIKACJI (localStorage) I NAWIGACJA 4-MODUŁOWA
+   ========================================================================= */
+const STORAGE_KEY = 'etykieta_bez_sciemy_state_v3';
 
 let appState = {
   activeTab: 'xray',
   currentProductIndex: 0,
   xrayCategoryFilter: 'all',
   activeLayerKey: 'chemia',
-  inspected: {}, // Mapa: productId -> { userVote: 'kupuje'|'sciema', visitedLayers: [] }
+  inspected: {}, // productId -> { userVote: 'kupuje'|'sciema', visitedLayers: [] }
   bestQuizPct: null,
   bestQuizRank: null,
-  forumFeedbacks: [],
   scannerMode: 'drugs',
   activeDrugScanId: 'magnelek-b6',
-  activeCertScanId: 'cert-teraz-polska',
-  shoppingList: [] // Tablica obiektów { id, name, price, store, checked }
+  activeCertScanId: 'cert-eurolisc',
+  activeRoadmapSubstance: 'paracetamol',
+  prePost: {
+    activePhase: 'pre',
+    preAnswers: [null, null, null],
+    postAnswers: [null, null, null],
+    preScore: null,
+    postScore: null,
+    savedToLog: false
+  },
+  prePostHistory: [] // Tablica wyników testerów { pre, post, pctDiff, date }
 };
 
 let activeCameraStream = null;
+
+let quizSession = {
+  category: 'all',
+  questions: [],
+  currentIndex: 0,
+  score: 0,
+  answered: false,
+  byCat: {}
+};
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      appState = { ...appState, ...parsed };
+      appState = {
+        ...appState,
+        ...parsed,
+        prePost: {
+          ...appState.prePost,
+          ...(parsed.prePost || {})
+        }
+      };
     }
   } catch (err) {
     console.warn('localStorage niedostępny – aplikacja działa w pamięci sesji:', err);
@@ -1084,9 +1255,6 @@ function saveState() {
   }
 }
 
-/* =========================================================================
-   5. NARZĘDZIA UI: POWIADOMIENIA TOAST I NAWIGACJA ZAKŁADEK
-   ========================================================================= */
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
@@ -1105,23 +1273,50 @@ function showToast(message, type = 'success') {
   }, 3200);
 }
 
-function switchTab(tabId) {
-  if (appState.activeTab === 'scanner' && tabId !== 'scanner') {
+function switchTab(tabId, scrollTargetId = null) {
+  const validTabs = ['xray', 'scanner', 'quiz', 'cheatsheet', 'sources'];
+  const nextTab = validTabs.includes(tabId) ? tabId : 'xray';
+
+  if (appState.activeTab === 'scanner' && nextTab !== 'scanner') {
     stopCamera();
   }
-  appState.activeTab = tabId;
+
+  appState.activeTab = nextTab;
   document.querySelectorAll('.tab-view').forEach(section => section.classList.add('hidden'));
 
-  const target = document.getElementById(`view-${tabId}`);
+  const target = document.getElementById(`view-${nextTab}`);
   if (target) target.classList.remove('hidden');
 
+  // Stylizacja 4 głównych modułów
   document.querySelectorAll('.nav-tab').forEach(btn => {
-    const isActive = btn.dataset.tab === tabId;
+    const isActive = btn.dataset.tab === nextTab;
     btn.className = isActive
-      ? 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
-      : 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/60';
+      ? 'nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/90'
+      : 'nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/60';
+
+    const numCircle = btn.querySelector('span:first-child');
+    if (numCircle) {
+      numCircle.className = isActive
+        ? 'w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center'
+        : 'w-5 h-5 rounded-full bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center';
+    }
   });
 
+  // Stylizacja zakładki pomocniczej „Źródła i Zespół”
+  document.querySelectorAll('.nav-tab-aux').forEach(btn => {
+    const isActive = nextTab === 'sources';
+    btn.className = isActive
+      ? 'nav-tab-aux flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 transition-all whitespace-nowrap'
+      : 'nav-tab-aux flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/70 transition-all whitespace-nowrap';
+  });
+
+  if (scrollTargetId) {
+    const el = document.getElementById(scrollTargetId);
+    if (el) {
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      return;
+    }
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1130,13 +1325,6 @@ function updateNavBadges() {
   document.getElementById('nav-xray-badge').textContent = `${inspectedCount}/${PRODUCTS.length}`;
   document.getElementById('xray-progress-text').textContent = `${inspectedCount} z ${PRODUCTS.length}`;
   document.getElementById('xray-progress-bar').style.width = `${(inspectedCount / PRODUCTS.length) * 100}%`;
-
-  const cartBadge = document.getElementById('nav-cart-badge');
-  if (cartBadge) {
-    const cartCount = appState.shoppingList ? appState.shoppingList.length : 0;
-    cartBadge.textContent = String(cartCount);
-    cartBadge.classList.toggle('hidden', cartCount === 0);
-  }
 
   const quizBadge = document.getElementById('nav-quiz-badge');
   if (appState.bestQuizPct !== null) {
@@ -1149,14 +1337,43 @@ function updateNavBadges() {
     document.getElementById('quiz-best-score-display').textContent = '—';
     document.getElementById('quiz-best-rank-display').textContent = 'Jeszcze nie rozegrano';
   }
+
+  // Aktualizacja skrótu i odznaki Testu Przed/Po
+  const pp = appState.prePost;
+  const jumpLabel = document.getElementById('btn-jump-pretest-label');
+  const navPrePostBadge = document.getElementById('nav-prepost-badge');
+
+  if (pp.preScore !== null && pp.postScore !== null) {
+    const diffPct = Math.round(((pp.postScore - pp.preScore) / PREPOST_QUESTIONS.length) * 100);
+    const sign = diffPct >= 0 ? `+${diffPct}%` : `${diffPct}%`;
+    jumpLabel.textContent = `Wynik PRZED→PO: ${pp.preScore}/3 → ${pp.postScore}/3 (${sign})`;
+    if (navPrePostBadge) {
+      navPrePostBadge.textContent = sign;
+      navPrePostBadge.classList.remove('hidden');
+    }
+  } else if (pp.preScore !== null) {
+    jumpLabel.textContent = `Zapisano PRZED (${pp.preScore}/3) · Kliknij pomiar PO →`;
+    if (navPrePostBadge) {
+      navPrePostBadge.textContent = `${pp.preScore}/3`;
+      navPrePostBadge.classList.remove('hidden');
+    }
+  } else {
+    jumpLabel.textContent = 'Zmierz wiedzę PRZED i PO (3 pytania)';
+    if (navPrePostBadge) navPrePostBadge.classList.add('hidden');
+  }
 }
 
 /* =========================================================================
-   6. SILNIK MODUŁU 1: RENTGEN ETYKIETY
+   7A. SILNIK MODUŁU 1: RENTGEN ETYKIETY + CHEMIA BEZ ŻARGONU
    ========================================================================= */
 function renderProductSelector() {
   const strip = document.getElementById('product-selector-strip');
   strip.innerHTML = '';
+
+  const catHint = document.getElementById('xray-cat-rule-hint');
+  if (catHint) {
+    catHint.textContent = CATEGORY_RULE_HINTS[appState.xrayCategoryFilter] || CATEGORY_RULE_HINTS.all;
+  }
 
   PRODUCTS.forEach((prod, idx) => {
     if (appState.xrayCategoryFilter !== 'all' && prod.mainCategory !== appState.xrayCategoryFilter) {
@@ -1168,7 +1385,7 @@ function renderProductSelector() {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border text-left transition-all ${
+    btn.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border text-left transition-all ${
       isCurrent
         ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
         : isDone
@@ -1178,12 +1395,12 @@ function renderProductSelector() {
 
     btn.innerHTML = `
       <div class="min-w-0">
-        <div class="text-[11px] font-bold uppercase tracking-wider ${isCurrent ? 'text-emerald-100' : 'text-slate-400'}">
+        <div class="text-[10px] font-bold uppercase tracking-wider ${isCurrent ? 'text-emerald-100' : 'text-slate-400'}">
           ${prod.mainCategory.toUpperCase()}
         </div>
-        <div class="text-sm font-extrabold truncate">${prod.shortName}</div>
+        <div class="text-xs sm:text-sm font-extrabold truncate">${prod.shortName}</div>
       </div>
-      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
         isDone
           ? (isCurrent ? 'bg-white text-emerald-700' : 'bg-emerald-600 text-white')
           : (isCurrent ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500')
@@ -1201,7 +1418,6 @@ function renderProductSelector() {
     strip.appendChild(btn);
   });
 
-  // Aktualizacja stylu przycisków filtra kategorii
   document.querySelectorAll('.xray-cat-pill').forEach(pill => {
     const active = pill.dataset.xrayCat === appState.xrayCategoryFilter;
     pill.classList.toggle('ring-2', active);
@@ -1215,7 +1431,7 @@ function triggerScanAnimation() {
   container.innerHTML = '<div class="xray-scanline"></div>';
   setTimeout(() => {
     container.innerHTML = '';
-  }, 1200);
+  }, 1150);
 }
 
 function renderHotspots(product, isUnlocked) {
@@ -1237,8 +1453,8 @@ function renderHotspots(product, isUnlocked) {
     pin.type = 'button';
     pin.style.left = `${data.x}%`;
     pin.style.top = `${data.y}%`;
-    pin.title = `Rentgen: ${meta.label} – ${data.title}`;
-    pin.className = `hotspot-pin pointer-events-auto w-10 h-10 rounded-full flex items-center justify-center text-lg text-white border-2 shadow-lg cursor-pointer ${meta.pinBg} ${meta.pinBorder} ${isActive ? 'active-pin ring-4 ring-white' : ''}`;
+    pin.title = `${meta.label}: ${data.title}`;
+    pin.className = `hotspot-pin pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base sm:text-lg text-white border-2 shadow-lg cursor-pointer ${meta.pinBg} ${meta.pinBorder} ${isActive ? 'active-pin ring-4 ring-white' : ''}`;
     pin.innerHTML = meta.icon;
 
     pin.addEventListener('click', () => selectLayer(key));
@@ -1278,7 +1494,7 @@ function renderLayerInspector(product, record) {
     btn.innerHTML = `
       <span>${meta.icon}</span>
       <span>${meta.label}</span>
-      ${isVisited && !isActive ? '<span class="text-[10px] opacity-70">✓</span>' : ''}
+      ${isVisited && !isActive ? '<span class="text-[10px] opacity-75">✓</span>' : ''}
     `;
 
     btn.addEventListener('click', () => selectLayer(key));
@@ -1296,10 +1512,49 @@ function renderLayerInspector(product, record) {
   tag.className = `inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${meta.tagClass}`;
   tag.innerHTML = `${meta.icon} Warstwa: ${meta.label}`;
 
+  document.getElementById('layer-expert-badge').textContent = `✓ ${meta.verifiedBy}`;
   document.getElementById('layer-title').textContent = data.title;
   document.getElementById('layer-text').textContent = data.text;
-  document.getElementById('layer-source').textContent = data.source;
+  document.getElementById('layer-source-summary').textContent = ` ${data.sourceSummary}`;
+
+  const sourceLink = document.getElementById('layer-source-link');
+  sourceLink.href = data.sourceUrl;
+  document.getElementById('layer-source-label').textContent = data.sourceLabel;
+
   document.getElementById('layers-visited-counter').textContent = `Odkryto: ${record.visitedLayers.length}/4 warstw`;
+}
+
+function renderProductChemistryModules(product) {
+  const toneClasses = {
+    emerald: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+    sky: 'bg-sky-100 text-sky-900 border-sky-200',
+    indigo: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+    amber: 'bg-amber-100 text-amber-900 border-amber-200',
+    slate: 'bg-slate-200/80 text-slate-800 border-slate-300'
+  };
+
+  const glossaryContainer = document.getElementById('product-glossary-list');
+  glossaryContainer.innerHTML = (product.glossary || []).map(item => {
+    const badgeCls = toneClasses[item.statusTone] || toneClasses.slate;
+    return `
+      <div class="p-3 rounded-xl bg-white border border-slate-200/90">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900">${item.term}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${item.status}</span>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed">${item.plainMeaning}</p>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('product-interactions-title').textContent = product.interactions.title;
+  document.getElementById('product-interactions-text').textContent = product.interactions.text;
+
+  document.getElementById('product-equivalent-title').textContent = product.cheaperEquivalent.title;
+  document.getElementById('product-equivalent-text').textContent = product.cheaperEquivalent.text;
+
+  const cosmeticLimitsBox = document.getElementById('product-cosmetic-limits-box');
+  cosmeticLimitsBox.classList.toggle('hidden', product.mainCategory !== 'kosmetyki');
 }
 
 function handleVote(vote) {
@@ -1324,6 +1579,7 @@ function renderXrayView() {
 
   document.getElementById('product-category-badge').textContent = product.category;
   document.getElementById('product-title').textContent = product.name;
+  document.getElementById('product-scientific-principle').textContent = product.scientificPrinciple;
   document.getElementById('product-svg-wrapper').innerHTML = getProductSVG(product.id);
 
   const statusPill = document.getElementById('xray-status-pill');
@@ -1331,12 +1587,12 @@ function renderXrayView() {
 
   if (isUnlocked) {
     statusPill.textContent = '🔬 Rentgen aktywny';
-    statusPill.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0';
-    stageHint.textContent = 'Kliknij dowolną pulsującą pinezkę na etykiecie, aby zobaczyć analizę tego elementu.';
+    statusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0';
+    stageHint.textContent = 'Klikaj pulsujące pinezki na etykiecie, aby przełączać warstwy analizy eksperckiej.';
   } else {
-    statusPill.textContent = '⏳ Czeka na decyzję';
-    statusPill.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
-    stageHint.textContent = 'Przyjrzyj się uważnie napisom, znaczkom i drobnemu drukowi, a potem wybierz werdykt po prawej.';
+    statusPill.textContent = '⏳ Czeka na ocenę';
+    statusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
+    stageHint.textContent = 'Przyjrzyj się oznaczeniom i drobnemu drukowi, a następnie wybierz hipotezę po prawej.';
   }
 
   renderHotspots(product, isUnlocked);
@@ -1364,28 +1620,26 @@ function renderXrayView() {
     const badge = document.getElementById('verdict-badge');
 
     if (isCorrect) {
-      iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-emerald-100 text-emerald-700';
+      iconBox.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-emerald-100 text-emerald-700';
       iconBox.textContent = '✅';
       badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide mb-1 bg-emerald-100 text-emerald-800';
-      badge.textContent = product.verdict === 'sciema' ? 'Trafna obserwacja · Elementy do weryfikacji' : 'Trafna ocena · Przejrzyste oznaczenia';
+      badge.textContent = product.verdict === 'sciema' ? 'Trafna weryfikacja · Wykryto nieścisłości' : 'Trafna ocena · Oznaczenia spójne z nauką';
     } else {
-      iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-amber-100 text-amber-800';
+      iconBox.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-amber-100 text-amber-800';
       iconBox.textContent = '💡';
       badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide mb-1 bg-amber-100 text-amber-900';
-      badge.textContent = product.verdict === 'sciema' ? 'Warto wiedzieć · Zauważone haczyki marketingowe' : 'Warto wiedzieć · Oznaczenia są rzetelne';
+      badge.textContent = product.verdict === 'sciema' ? 'Wniosek naukowy · Zwróć uwagę na tył etykiety' : 'Wniosek naukowy · To rzetelnie oznaczony produkt';
     }
 
     document.getElementById('verdict-headline').textContent =
       record.userVote === 'sciema' ? product.verdictHeadlineSciema : product.verdictHeadlineKupuje;
     document.getElementById('verdict-summary').textContent = product.verdictSummary;
 
-    // Renderowanie neutralnej listy Plusów i Kwestii do uwagi
-    const prosList = document.getElementById('verdict-pros-list');
-    const consList = document.getElementById('verdict-cons-list');
-    prosList.innerHTML = (product.pros || []).map(item => `<li>${item}</li>`).join('');
-    consList.innerHTML = (product.cons || []).map(item => `<li>${item}</li>`).join('');
+    document.getElementById('verdict-pros-list').innerHTML = (product.pros || []).map(item => `<li>${item}</li>`).join('');
+    document.getElementById('verdict-cons-list').innerHTML = (product.cons || []).map(item => `<li>${item}</li>`).join('');
 
     renderLayerInspector(product, record);
+    renderProductChemistryModules(product);
 
     const prevBtn = document.getElementById('btn-prev-product');
     const nextBtn = document.getElementById('btn-next-product');
@@ -1402,7 +1656,7 @@ function renderXrayView() {
 }
 
 /* =========================================================================
-   7B. SILNIK MODUŁU SKANER / APARAT (Leki + Certyfikaty)
+   7B. SILNIK MODUŁU 2: SKANER LEKÓW I CERTYFIKATÓW (z weryfikacją w rejestrach)
    ========================================================================= */
 async function startCamera() {
   const videoEl = document.getElementById('camera-video');
@@ -1412,7 +1666,7 @@ async function startCamera() {
   const statusTag = document.getElementById('scanner-status-tag');
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showToast('Przeglądarka nie udostępnia aparatu – skorzystaj z próbek lub wgraj zdjęcie.', 'error');
+    showToast('Przeglądarka nie udostępnia kamery – użyj symulacji 1-klik lub wgraj zdjęcie.', 'error');
     return;
   }
 
@@ -1427,11 +1681,11 @@ async function startCamera() {
     uploadedImg.classList.add('hidden');
     toggleBtn.textContent = '⏹ Wyłącz aparat';
     toggleBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors';
-    statusTag.textContent = 'Aparat aktywny – nakieruj etykietę lub wybierz próbkę poniżej';
-    showToast('Aparat uruchomiony! Możesz też przetestować próbki 1-klikiem.');
+    statusTag.textContent = 'Kamera aktywna – pamiętaj o weryfikacji numeru w rejestrze';
+    showToast('Kamera uruchomiona! Wybierz próbkę poniżej lub zweryfikuj kod w rejestrze.');
   } catch (err) {
     console.warn('Brak dostępu do kamery:', err);
-    showToast('Brak zgody na aparat lub brak kamery. Działa tryb symulacji i wgrywania zdjęć.', 'error');
+    showToast('Brak dostępu do aparatu – aktywny tryb symulacji i wgrywania zdjęć.', 'error');
   }
 }
 
@@ -1456,12 +1710,11 @@ function stopCamera() {
     toggleBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors';
   }
   if (statusTag) {
-    statusTag.textContent = 'Gotowy do rozpoznawania kodów i znaków';
+    statusTag.textContent = 'Gotowy do weryfikacji kodów i znaków';
   }
 }
 
 function renderScannerView() {
-  // Przełączniki trybu
   document.querySelectorAll('.scanner-mode-btn').forEach(btn => {
     const active = btn.dataset.scannerMode === appState.scannerMode;
     btn.className = active
@@ -1474,7 +1727,7 @@ function renderScannerView() {
   samplesGrid.innerHTML = '';
 
   if (appState.scannerMode === 'drugs') {
-    samplesLabel.textContent = 'Zeskanuj przykładowy lek / suplement:';
+    samplesLabel.textContent = 'Wybierz lek OTC lub suplement do porównania:';
     SCANNER_DRUGS.forEach(drug => {
       const isSelected = drug.id === appState.activeDrugScanId;
       const btn = document.createElement('button');
@@ -1495,14 +1748,14 @@ function renderScannerView() {
       `;
       btn.addEventListener('click', () => {
         appState.activeDrugScanId = drug.id;
-        document.getElementById('scanner-status-tag').textContent = `Rozpoznano kod: ${drug.barcode}`;
+        document.getElementById('scanner-status-tag').textContent = `Odczytano EAN: ${drug.barcode}`;
         renderScannerView();
       });
       samplesGrid.appendChild(btn);
     });
     renderDrugScanResult();
   } else {
-    samplesLabel.textContent = 'Zeskanuj znak / logo certyfikatu:';
+    samplesLabel.textContent = 'Wybierz znak / certyfikat do weryfikacji:';
     SCANNER_CERTS.forEach(cert => {
       const isSelected = cert.id === appState.activeCertScanId;
       const btn = document.createElement('button');
@@ -1521,7 +1774,7 @@ function renderScannerView() {
       `;
       btn.addEventListener('click', () => {
         appState.activeCertScanId = cert.id;
-        document.getElementById('scanner-status-tag').textContent = `Rozpoznano znak: ${cert.name}`;
+        document.getElementById('scanner-status-tag').textContent = `Analiza znaku: ${cert.name}`;
         renderScannerView();
       });
       samplesGrid.appendChild(btn);
@@ -1542,52 +1795,55 @@ function renderDrugScanResult() {
           <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
             isDrug ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-900 border border-amber-200'
           }">
-            ${isDrug ? '💊 Produkt leczniczy (URPL / GIF)' : '🧴 Suplement diety (Żywność – GIS)'}
+            ${isDrug ? '💊 Status prawny: Produkt leczniczy (URPL / GIF)' : '🧴 Status prawny: Suplement diety – Żywność (GIS)'}
           </span>
-          <h2 class="text-2xl font-extrabold text-slate-900 mt-2">${drug.name}</h2>
-          <p class="text-xs text-slate-500 mt-1"><strong>Substancja / Skład:</strong> ${drug.activeSubstance}</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${drug.name}</h2>
+          <p class="text-xs text-slate-600 mt-1"><strong>Związek czynny / Skład:</strong> ${drug.activeSubstance}</p>
         </div>
         <span class="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl border border-slate-200">EAN: ${drug.barcode}</span>
       </div>
 
-      <!-- 3 kluczowe kafle ulotkowe: Temperatura, Dawkowanie, Przeciwwskazania -->
-      <div class="grid grid-cols-1 gap-3.5 my-5">
-        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1">🌡️ Temperatura i warunki przechowywania</div>
-          <p class="text-sm text-slate-700 leading-relaxed">${drug.storageTemp}</p>
+      <div class="grid grid-cols-1 gap-3 my-4">
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1">🌡️ Warunki przechowywania i stabilność</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${drug.storageTemp}</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-1">⏱️ Dawkowanie / Zalecana porcja</div>
-          <p class="text-sm text-slate-700 leading-relaxed">${drug.dosage}</p>
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-1">⏱️ Dawkowanie (ChPL) vs porcja spożycia</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${drug.dosage}</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-900 mb-1">⚠️ Główne przeciwwskazania i środki ostrożności</div>
-          <p class="text-sm text-slate-700 leading-relaxed">${drug.contraindications}</p>
+        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-900 mb-1">⚠️ Przeciwwskazania i interakcje</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${drug.contraindications}</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-1">🔄 Substancja czynna i zamienniki</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${drug.genericNote}</p>
         </div>
       </div>
 
-      <!-- Neutralna ocena: Plusy / Na co zwrócić uwagę -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
-        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-          <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1.5">✓ Plusy</div>
-          <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1">✓ Plusy</div>
+          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
             ${drug.pros.map(p => `<li>${p}</li>`).join('')}
           </ul>
         </div>
-        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200">
-          <div class="text-xs font-extrabold uppercase text-amber-900 mb-1.5">⚖️ Na co zwrócić uwagę</div>
-          <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold uppercase text-amber-900 mb-1">⚖️ Ograniczenia</div>
+          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
             ${drug.cons.map(c => `<li>${c}</li>`).join('')}
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 text-xs text-slate-500">
-        <span>ℹ️ Informacja edukacyjna – zawsze sprawdź oficjalną ulotkę dołączoną do opakowania.</span>
-        <a href="${drug.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">
-          📖 ${drug.sourceLabel} ↗
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 text-xs">
+        <span class="text-slate-500">Zweryfikuj pozwolenie i pobierz oficjalną ulotkę w rejestrze państwowym:</span>
+        <a href="${drug.sourceUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl font-bold bg-slate-900 text-white hover:bg-emerald-700 transition-colors">
+          🔎 ${drug.sourceLabel} ↗
         </a>
       </div>
     </div>
@@ -1606,7 +1862,7 @@ function renderCertScanResult() {
 
   container.innerHTML = `
     <div class="animate-fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-5 pb-5 border-b border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-slate-200">
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
           ${cert.svg}
         </div>
@@ -1614,35 +1870,52 @@ function renderCertScanResult() {
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border ${badgeStyle}">
             ${cert.verdictLabel}
           </span>
-          <h2 class="text-2xl font-extrabold text-slate-900 mt-2">${cert.name}</h2>
-          <p class="text-xs text-slate-600 mt-1"><strong>Podmiot przyznający / nadzorujący:</strong> ${cert.issuer}</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${cert.name}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${cert.meaning}</p>
         </div>
       </div>
 
-      <div class="my-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Co oznacza ten znak na opakowaniu?</div>
-        <p class="text-sm text-slate-800 leading-relaxed">${cert.meaning}</p>
+      <!-- Jednoznaczne pola wymagane merytorycznie: Kto przyznaje i kontroluje? + Jak zweryfikować numer w rejestrze? -->
+      <div class="grid grid-cols-1 gap-3 my-4">
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-950 mb-1">
+            🏛️ Kto przyznaje i kontroluje?
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${cert.issuerAndControl}</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-950 mb-1">
+            🔎 Jak zweryfikować numer w rejestrze? (ochrona przed podróbką logo)
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed mb-3">${cert.registryHowTo}</p>
+          <a href="${cert.registryUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors shadow-sm">
+            <span>🔗</span>
+            <span>${cert.registryBtnLabel}</span>
+            <span>↗</span>
+          </a>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
-        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-          <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1.5">✓ Co realnie potwierdza (Plusy)</div>
-          <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1">✓ Co realnie gwarantuje</div>
+          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
             ${cert.pros.map(p => `<li>${p}</li>`).join('')}
           </ul>
         </div>
-        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200">
-          <div class="text-xs font-extrabold uppercase text-amber-900 mb-1.5">⚖️ Czego NIE gwarantuje (Na co zwrócić uwagę)</div>
-          <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold uppercase text-amber-900 mb-1">⚖️ Czego NIE gwarantuje</div>
+          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
             ${cert.cons.map(c => `<li>${c}</li>`).join('')}
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 text-xs">
-        <span class="text-slate-500">Weryfikacja w oparciu o standardy UE i oficjalne wykazy.</span>
-        <a href="${cert.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">
-          📖 Źródło: ${cert.sourceLabel} ↗
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 text-xs">
+        <span class="text-slate-500">✓ Zweryfikowano: Maria Pilarczyk – zarządzanie i jakość</span>
+        <a href="${cert.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-700 hover:underline">
+          📖 Dokument źródłowy: ${cert.sourceLabel} ↗
         </a>
       </div>
     </div>
@@ -1650,168 +1923,175 @@ function renderCertScanResult() {
 }
 
 /* =========================================================================
-   7C. SILNIK MODUŁU PLANER ZAKUPÓW (Ankieta, Sklepy, Lista Zakupów)
+   7C. SILNIK MODUŁU 3: QUIZ „SPRAWDŹ SIĘ!” (styl Duolingo + źródła)
    ========================================================================= */
-function renderPlannerResults() {
-  const cat = document.getElementById('planner-category-select').value;
-  const maxPrice = Number(document.getElementById('planner-max-price').value);
-  document.getElementById('planner-price-label').textContent = `Do ${maxPrice} zł`;
+function startQuiz(category) {
+  const pool = category === 'all'
+    ? QUESTIONS.slice()
+    : QUESTIONS.filter(q => q.category === category);
 
-  const selectedStores = Array.from(document.querySelectorAll('.planner-store-cb:checked')).map(cb => cb.value);
-  const selectedPrefs = Array.from(document.querySelectorAll('.planner-pref-cb:checked')).map(cb => cb.value);
+  quizSession = {
+    category,
+    questions: pool,
+    currentIndex: 0,
+    score: 0,
+    answered: false,
+    byCat: {
+      chemia: { correct: 0, total: 0 },
+      odzywianie: { correct: 0, total: 0 },
+      prawo: { correct: 0, total: 0 }
+    }
+  };
 
-  const filtered = PLANNER_PRODUCTS.filter(p => {
-    if (cat !== 'all' && p.category !== cat) return false;
-    if (p.price > maxPrice) return false;
-    if (selectedStores.length > 0 && !selectedStores.some(st => p.stores.includes(st))) return false;
-    if (selectedPrefs.length > 0 && !selectedPrefs.every(pref => p.prefs.includes(pref))) return false;
-    return true;
+  pool.forEach(q => {
+    if (quizSession.byCat[q.category]) {
+      quizSession.byCat[q.category].total += 1;
+    }
   });
 
-  document.getElementById('planner-results-count').textContent = `Znaleziono produktów: ${filtered.length}`;
-  const grid = document.getElementById('planner-results-grid');
-  grid.innerHTML = '';
+  document.getElementById('quiz-intro').classList.add('hidden');
+  document.getElementById('quiz-summary').classList.add('hidden');
+  document.getElementById('quiz-active').classList.remove('hidden');
 
-  if (filtered.length === 0) {
-    grid.innerHTML = `
-      <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center">
-        <div class="text-3xl mb-2">🔍</div>
-        <h3 class="text-base font-extrabold text-slate-900">Brak produktów dla tak wąskich filtrów</h3>
-        <p class="text-sm text-slate-600 mt-1">Zwiększ maksymalny budżet albo odznacz część priorytetów w ankiecie po lewej stronie.</p>
-      </div>
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = quizSession.questions[quizSession.currentIndex];
+  const total = quizSession.questions.length;
+  quizSession.answered = false;
+
+  document.getElementById('quiz-cat-pill').textContent = CATEGORY_LABELS[q.category] || q.category;
+  document.getElementById('quiz-type-pill').textContent = q.type;
+  document.getElementById('quiz-counter').textContent = `Pytanie ${quizSession.currentIndex + 1} z ${total}`;
+  document.getElementById('quiz-live-score').textContent = `Punkty: ${quizSession.score}`;
+  document.getElementById('quiz-progress-bar').style.width = `${((quizSession.currentIndex + 1) / total) * 100}%`;
+  document.getElementById('quiz-question-text').textContent = q.question;
+
+  document.getElementById('quiz-feedback-box').classList.add('hidden');
+  const nextBtn = document.getElementById('quiz-next-btn');
+  nextBtn.classList.add('hidden');
+  nextBtn.textContent = quizSession.currentIndex < total - 1 ? 'Następne pytanie →' : 'Zobacz podsumowanie →';
+
+  const optionsContainer = document.getElementById('quiz-options-container');
+  optionsContainer.innerHTML = '';
+
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-indigo-50/60 hover:border-indigo-400 text-sm sm:text-base font-semibold text-slate-800 transition-all flex items-start gap-3';
+    btn.innerHTML = `
+      <span class="w-7 h-7 rounded-xl bg-white border border-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+        ${String.fromCharCode(65 + idx)}
+      </span>
+      <span class="leading-relaxed">${optText}</span>
     `;
-    return;
+    btn.addEventListener('click', () => handleQuizAnswer(idx));
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function handleQuizAnswer(selectedIndex) {
+  if (quizSession.answered) return;
+  quizSession.answered = true;
+
+  const q = quizSession.questions[quizSession.currentIndex];
+  const isCorrect = selectedIndex === q.correctIndex;
+
+  if (isCorrect) {
+    quizSession.score += 1;
+    if (quizSession.byCat[q.category]) {
+      quizSession.byCat[q.category].correct += 1;
+    }
   }
 
-  filtered.forEach(prod => {
-    const inCart = appState.shoppingList.some(item => item.id === prod.id);
-    const card = document.createElement('article');
-    card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-emerald-300 transition-all animate-fade-in';
+  document.getElementById('quiz-live-score').textContent = `Punkty: ${quizSession.score}`;
+
+  const buttons = document.querySelectorAll('.quiz-opt-btn');
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.correctIndex) {
+      btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-sm sm:text-base font-bold text-emerald-950 flex items-start gap-3';
+    } else if (idx === selectedIndex && !isCorrect) {
+      btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-sm sm:text-base font-semibold text-rose-950 flex items-start gap-3';
+    } else {
+      btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50 opacity-55 text-sm sm:text-base text-slate-600 flex items-start gap-3';
+    }
+  });
+
+  const fbBox = document.getElementById('quiz-feedback-box');
+  fbBox.classList.remove('hidden');
+  fbBox.className = isCorrect
+    ? 'mt-6 rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50/80 animate-fade-in'
+    : 'mt-6 rounded-2xl p-5 border-2 border-amber-300 bg-amber-50/80 animate-fade-in';
+
+  document.getElementById('quiz-feedback-icon').textContent = isCorrect ? '🎯' : '💡';
+  const fbTitle = document.getElementById('quiz-feedback-title');
+  fbTitle.textContent = isCorrect ? 'Świetnie! Trafna odpowiedź' : 'Warto zapamiętać tę zasadę!';
+  fbTitle.className = isCorrect ? 'text-base font-extrabold text-emerald-900' : 'text-base font-extrabold text-amber-950';
+
+  document.getElementById('quiz-feedback-text').textContent = q.explanation;
+  document.getElementById('quiz-feedback-source').textContent = q.source;
+  document.getElementById('quiz-feedback-source-link').href = q.sourceUrl;
+
+  document.getElementById('quiz-next-btn').classList.remove('hidden');
+}
+
+function showQuizSummary() {
+  document.getElementById('quiz-active').classList.add('hidden');
+  document.getElementById('quiz-summary').classList.remove('hidden');
+
+  const total = quizSession.questions.length;
+  const score = quizSession.score;
+  const pct = Math.round((score / total) * 100);
+
+  let rank = 'Początkujący Czytelnik Składów';
+  let emoji = '🌱';
+  let badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300';
+  let msg = 'Dobry początek! Zajrzyj do Ściągawki 30 s, aby utrwalić 3 kluczowe pytania weryfikujące chemię, prawo i certyfikaty.';
+
+  if (pct >= 85) {
+    rank = 'Ekspert Nauki za Etykietą';
+    emoji = '🏆';
+    badgeClass = 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+    msg = 'Rewelacyjny wynik! Bez trudu odróżniasz witaminę C (E300) od straszenia „chemią”, lek OTC od suplementu oraz akredytowany rejestr od marketingu.';
+  } else if (pct >= 60) {
+    rank = 'Świadomy Weryfikator';
+    emoji = '🔬';
+    badgeClass = 'bg-sky-100 text-sky-900 border border-sky-300';
+    msg = 'Solidna wiedza naukowa! Większość chwytów marketingowych nie robi już na Tobie wrażenia.';
+  }
+
+  if (appState.bestQuizPct === null || pct >= appState.bestQuizPct) {
+    appState.bestQuizPct = pct;
+    appState.bestQuizRank = rank;
+    saveState();
+    updateNavBadges();
+  }
+
+  document.getElementById('summary-emoji').textContent = emoji;
+  document.getElementById('summary-score-big').textContent = `${score} / ${total} (${pct}%)`;
+  const rankBadge = document.getElementById('summary-rank-badge');
+  rankBadge.className = `inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold mt-3 ${badgeClass}`;
+  rankBadge.textContent = rank;
+  document.getElementById('summary-message').textContent = msg;
+
+  const breakdown = document.getElementById('summary-breakdown');
+  breakdown.innerHTML = '';
+  Object.entries(quizSession.byCat).forEach(([catKey, stats]) => {
+    if (stats.total === 0) return;
+    const card = document.createElement('div');
+    card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200';
     card.innerHTML = `
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">${prod.categoryLabel}</span>
-            ${prod.stores.map(s => `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">🏪 ${s}</span>`).join('')}
-          </div>
-          <h3 class="text-lg font-extrabold text-slate-900">${prod.name}</h3>
-        </div>
-        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-          <div class="text-xl font-black text-slate-900">~${prod.price.toFixed(2).replace('.', ',')} zł</div>
-          <button type="button" data-cart-toggle="${prod.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-            inCart
-              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
-              : 'bg-slate-900 text-white hover:bg-emerald-600'
-          }">
-            ${inCart ? '✓ Na liście (Usuń)' : '+ Dodaj do listy'}
-          </button>
-        </div>
-      </div>
-
-      <!-- Pełny skład -->
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 mb-3.5 leading-relaxed">
-        <span class="font-extrabold text-slate-900 uppercase tracking-wide">Pełny skład: </span>${prod.ingredients}
-      </div>
-
-      <!-- Zbalansowana ocena: Plusy / Na co zwrócić uwagę -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3.5">
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80">
-          <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1">✓ Co jest dobre (Plusy)</div>
-          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
-            ${prod.pros.map(item => `<li>${item}</li>`).join('')}
-          </ul>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80">
-          <div class="text-xs font-extrabold uppercase text-amber-900 mb-1">⚖️ Na co zwrócić uwagę</div>
-          <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
-            ${prod.cons.map(item => `<li>${item}</li>`).join('')}
-          </ul>
-        </div>
-      </div>
-
-      <!-- Relacja ceny i źródło -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
-        <div class="text-slate-700"><strong class="text-slate-900">💰 Za co płacisz:</strong> ${prod.priceVerdict}</div>
-        <a href="${prod.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline shrink-0">
-          📖 ${prod.sourceLabel} ↗
-        </a>
-      </div>
+      <div class="text-xs font-bold text-slate-500">${CATEGORY_LABELS[catKey]}</div>
+      <div class="text-xl font-black text-slate-900 mt-1">${stats.correct} / ${stats.total}</div>
     `;
-
-    card.querySelector('[data-cart-toggle]').addEventListener('click', () => toggleShoppingItem(prod));
-    grid.appendChild(card);
-  });
-}
-
-function toggleShoppingItem(prod) {
-  const idx = appState.shoppingList.findIndex(item => item.id === prod.id);
-  if (idx >= 0) {
-    appState.shoppingList.splice(idx, 1);
-    showToast(`Usunięto z listy: ${prod.name}`);
-  } else {
-    appState.shoppingList.push({
-      id: prod.id,
-      name: prod.name,
-      price: prod.price,
-      stores: prod.stores.join(', '),
-      checked: false
-    });
-    showToast(`Dodano do listy zakupów!`);
-  }
-  saveState();
-  updateNavBadges();
-  renderShoppingCart();
-  renderPlannerResults();
-}
-
-function renderShoppingCart() {
-  const listEl = document.getElementById('planner-cart-list');
-  const summaryEl = document.getElementById('planner-cart-summary');
-  const clearBtn = document.getElementById('planner-clear-cart-btn');
-
-  const items = appState.shoppingList || [];
-  const total = items.reduce((sum, item) => sum + item.price, 0);
-  summaryEl.textContent = `${items.length} prod. · ~${total.toFixed(2).replace('.', ',')} zł`;
-  clearBtn.classList.toggle('hidden', items.length === 0);
-
-  if (items.length === 0) {
-    listEl.innerHTML = 'Dodaj wybrane produkty z prawej strony, aby zaplanować świadome zakupy.';
-    return;
-  }
-
-  listEl.innerHTML = '';
-  items.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200';
-    row.innerHTML = `
-      <label class="flex items-start gap-2 cursor-pointer flex-1">
-        <input type="checkbox" ${item.checked ? 'checked' : ''} class="mt-0.5 accent-emerald-600" />
-        <div class="${item.checked ? 'line-through opacity-50' : ''}">
-          <div class="font-bold text-slate-800">${item.name}</div>
-          <div class="text-[11px] text-slate-500">${item.stores} · ~${item.price.toFixed(2).replace('.', ',')} zł</div>
-        </div>
-      </label>
-      <button type="button" class="text-slate-400 hover:text-rose-600 font-bold px-1" title="Usuń">✕</button>
-    `;
-
-    row.querySelector('input').addEventListener('change', (e) => {
-      item.checked = e.target.checked;
-      saveState();
-      renderShoppingCart();
-    });
-    row.querySelector('button').addEventListener('click', () => {
-      appState.shoppingList = appState.shoppingList.filter(x => x.id !== item.id);
-      saveState();
-      updateNavBadges();
-      renderShoppingCart();
-      renderPlannerResults();
-    });
-    listEl.appendChild(row);
+    breakdown.appendChild(card);
   });
 }
 
 /* =========================================================================
-   8. GENERATOR ŚCIĄGAWKI PNG (Canvas) + KOPIOWANIE + ANKIETA FORUM
+   7D. GENERATOR ŚCIĄGAWKI PNG (Canvas) + KOPIOWANIE TEKSTU
    ========================================================================= */
 function drawRoundedRect(ctx, x, y, width, height, radius) {
   ctx.beginPath();
@@ -1843,19 +2123,19 @@ function downloadCheatSheetPNG() {
     grad.addColorStop(0, '#047857');
     grad.addColorStop(1, '#0f172a');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, 270);
+    ctx.fillRect(0, 0, W, 275);
 
     ctx.fillStyle = '#6ee7b7';
-    ctx.font = 'bold 26px Inter, sans-serif';
-    ctx.fillText('ETYKIETA BEZ ŚCIEMY · HACKATHON POPLAB', 64, 78);
+    ctx.font = 'bold 25px Inter, sans-serif';
+    ctx.fillText('ETYKIETA BEZ ŚCIEMY · POPULARYZACJA NAUKI (POPLAB)', 64, 76);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 54px Inter, sans-serif';
-    ctx.fillText('TEST 3 PYTAŃ PRZY PÓŁCE', 64, 152);
+    ctx.font = '900 50px Inter, sans-serif';
+    ctx.fillText('NAUKA ZA ETYKIETĄ W 3 PYTANIACH', 64, 148);
 
     ctx.fillStyle = '#d1fae5';
-    ctx.font = '500 28px Inter, sans-serif';
-    ctx.fillText('30 sekund zamiast doktoratu – nie przepłacaj za ściemę.', 64, 210);
+    ctx.font = '600 25px Inter, sans-serif';
+    ctx.fillText('E300 to witamina C, a suplement to nie lek – sprawdź w 30 sekund.', 64, 208);
 
     function drawStepCard(y, num, color, bgColor, title, lines) {
       ctx.fillStyle = bgColor;
@@ -1871,37 +2151,37 @@ function downloadCheatSheetPNG() {
       ctx.fillText(num, 117, y + 77);
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = '800 32px Inter, sans-serif';
+      ctx.font = '800 31px Inter, sans-serif';
       ctx.fillText(title, 184, y + 76);
 
       ctx.fillStyle = '#334155';
-      ctx.font = '500 25px Inter, sans-serif';
+      ctx.font = '500 24px Inter, sans-serif';
       lines.forEach((line, i) => {
         ctx.fillText('•  ' + line, 96, y + 144 + i * 44);
       });
     }
 
-    drawStepCard(315, '1', '#0284c7', '#e0f2fe', 'CO JEST NA 1. MIEJSCU? (Skład i tabela)', [
-      'Odwróć opakowanie – front to reklama, tył to fakty.',
-      'Pierwsze 3 składniki stanowią większość produktu.',
-      'Cukry i kalorie porównuj ZAWSZE na 100 g, nie „na porcję”.'
+    drawStepCard(315, '1', '#0284c7', '#e0f2fe', 'JAKA CZĄSTECZKA I DAWKA? (Chemia)', [
+      'Pierwsze 3 składniki to baza (INCI nie podaje dokładnych %).',
+      'Cukry i energię porównuj ZAWSZE na 100 g, nie „na porcję”.',
+      'Działa związek i sól (np. mleczan Mg + B6 vs tlenek Mg).'
     ]);
 
-    drawStepCard(630, '2', '#4f46e5', '#e0e7ff', 'LEK CZY ŻYWNOŚĆ? (Prawo i chemia)', [
-      'Suplement diety = żywność (nie ma badań skuteczności).',
-      '„Bez dodatku cukru” ≠ 0 g cukru; „bez chemii” nie istnieje.',
-      'Symbole E to przebadane dodatki (E300 = witamina C!).'
+    drawStepCard(630, '2', '#4f46e5', '#e0e7ff', 'LEK Z BADANIAMI CZY ŻYWNOŚĆ? (Prawo)', [
+      'Lek (URPL) = badania skuteczności; suplement (GIS) = żywność.',
+      '„Bez dodatku cukru” ≠ 0 g cukru; „0% chemii” nie istnieje.',
+      'Kody E są przebadane przez EFSA (E300 = witamina C!).'
     ]);
 
-    drawStepCard(945, '3', '#d97706', '#fef3c7', 'KTO TO SPRAWDZIŁ? (Jakość i grafika)', [
-      'Zignoruj zielony kolor, listki i hasła „eko / naturalne”.',
-      'Prawdziwy certyfikat ma kod kontroli (np. PL-EKO-01, ISO).',
-      'Złota pieczątka bez nazwy jednostki to tylko dekoracja.'
+    drawStepCard(945, '3', '#d97706', '#fef3c7', 'KTO TO KONTROLUJE W REJESTRZE? (Jakość)', [
+      'Zignoruj zielone tło, listki i hasła „detox / eko”.',
+      'Sprawdź kod jednostki w rejestrze (np. PL-EKO-01, COSMOS).',
+      'Naturalne olejki (np. Limonene) też mogą wywołać alergię.'
     ]);
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = '800 26px Inter, sans-serif';
-    ctx.fillText('„Zielony listek to nie dowód – sprawdź skład, prawo i certyfikat w 30 s.”', 64, 1295);
+    ctx.font = '800 24px Inter, sans-serif';
+    ctx.fillText('„E300 to witamina C, a suplement to nie lek – sprawdzaj naukę za etykietą.”', 64, 1295);
 
     canvas.toBlob(blob => {
       if (!blob) {
@@ -1926,13 +2206,23 @@ function downloadCheatSheetPNG() {
 
 function copyCheatSheetText() {
   const text = [
-    'TEST 3 PYTAŃ PRZY PÓŁCE (Etykieta bez ściemy)',
-    '1. CO JEST NA 1. MIEJSCU? Odwróć opakowanie. Pierwsze 3 składniki to baza produktu. Cukry i kalorie porównuj ZAWSZE na 100 g, nie na porcję.',
-    '2. LEK, JEDZENIE CZY PUSTA OBIETNICA? Suplement diety = żywność, nie lek. „Bez dodatku cukru” ≠ „bez cukru”. Symbole E to przebadane dodatki (E300 = witamina C).',
-    '3. KTO TO SPRAWDZIŁ? Zignoruj zielony kolor i listki. Prawdziwy certyfikat ma oficjalny kod kontroli (np. Euroliść + PL-EKO-XX, EU Ecolabel, ISO).',
-    'Hasło: Zielony listek to nie dowód – sprawdź skład, prawo i certyfikat w 30 sekund.'
+    'NAUKA ZA ETYKIETĄ W 3 PYTANIACH (Etykieta bez ściemy – PopLab)',
+    'Hasło przewodnie: E300 to witamina C, a suplement to nie lek – sprawdzaj naukę za etykietą w 30 sekund.',
+    '1. JAKA CZĄSTECZKA I DAWKA? Odwróć opakowanie. Cukry i kalorie porównuj ZAWSZE na 100 g. Działa konkretna cząsteczka i forma soli (np. mleczan magnezu + B6 vs słabo przyswajalny tlenek magnezu). W kosmetykach INCI nie podaje dokładnych stężeń %.',
+    '2. LEK Z BADANIAMI CZY ŻYWNOŚĆ? Produkt leczniczy (URPL) ma udowodnioną skuteczność; suplement diety (GIS) to prawnie żywność. Symbole E to przebadane dodatki (E300 = witamina C, E440 = pektyny).',
+    '3. KTO TO KONTROLUJE W REJESTRZE? Nie ufaj samemu obrazkowi logo – zweryfikuj kod jednostki w rejestrze (np. Euroliść + PL-EKO-01, EU Ecolabel, COSMOS).'
   ].join('\n\n');
 
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('Skopiowano treść Ściągawki do schowka!'))
+      .catch(() => fallbackCopyText(text));
+  } else {
+    fallbackCopyText(text);
+  }
+}
+
+function fallbackCopyText(text) {
   try {
     const tempArea = document.createElement('textarea');
     tempArea.value = text;
@@ -1948,49 +2238,235 @@ function copyCheatSheetText() {
   }
 }
 
-/* Obsługa ankiety testowej (Kanwa 7 – Forum) */
-let selectedStars = 5;
+/* =========================================================================
+   7E. WBUDOWANY MINI-TEST „PRZED I PO” (SMART) ORAZ ETAP ROZWOJU 2027
+   ========================================================================= */
+function renderRoadmapSubstance() {
+  const activeId = appState.activeRoadmapSubstance || 'paracetamol';
+  const item = ROADMAP_SUBSTANCES[activeId] || ROADMAP_SUBSTANCES.paracetamol;
 
-function updateStarButtons(rating) {
-  selectedStars = rating;
-  document.querySelectorAll('.star-btn').forEach(btn => {
-    const val = Number(btn.dataset.star);
-    btn.className = val <= rating
-      ? 'star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 border border-amber-300 text-lg font-bold transition-colors'
-      : 'star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-50 text-lg font-bold transition-colors';
+  document.querySelectorAll('.roadmap-sub-btn').forEach(btn => {
+    const isActive = btn.dataset.substanceId === activeId;
+    btn.className = isActive
+      ? 'roadmap-sub-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 shadow-sm'
+      : 'roadmap-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20';
   });
+
+  const card = document.getElementById('roadmap-substance-card');
+  if (!card) return;
+
+  card.innerHTML = `
+    <div class="font-extrabold text-emerald-300 mb-1">${item.molecule}</div>
+    <p class="text-xs text-slate-300 leading-relaxed mb-3">${item.mechanism}</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5 text-xs">
+      <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-100">
+        <span class="block text-[10px] font-bold uppercase text-rose-300">Produkt mocno reklamowany</span>
+        <strong>${item.brandExample}</strong>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-50">
+        <span class="block text-[10px] font-bold uppercase text-emerald-300">Zamiennik o tej samej cząsteczce</span>
+        <strong>${item.genericExample}</strong>
+      </div>
+    </div>
+    <p class="text-xs text-slate-200 leading-relaxed">💡 <strong>Wniosek chemiczny:</strong> ${item.lesson}</p>
+  `;
 }
 
-function renderSavedFeedbacks() {
-  const box = document.getElementById('saved-feedback-list');
-  const list = document.getElementById('feedback-items');
-  const count = document.getElementById('feedback-count');
+function renderPrePostWidget() {
+  const pp = appState.prePost;
+  const phase = pp.activePhase || 'pre';
+  const currentAnswers = phase === 'pre' ? pp.preAnswers : pp.postAnswers;
+  const showSolutions = phase === 'post' && pp.postScore !== null;
 
-  if (!appState.forumFeedbacks || appState.forumFeedbacks.length === 0) {
-    box.classList.add('hidden');
+  // Zakładki PRZED / PO
+  document.querySelectorAll('.prepost-phase-btn').forEach(btn => {
+    const isThis = btn.dataset.prepostPhase === phase;
+    btn.className = isThis
+      ? 'prepost-phase-btn py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all'
+      : 'prepost-phase-btn py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+  });
+
+  document.getElementById('prepost-pre-pill').textContent = pp.preScore !== null ? `(${pp.preScore}/3)` : '';
+  document.getElementById('prepost-post-pill').textContent = pp.postScore !== null ? `(${pp.postScore}/3)` : '';
+
+  // Baner automatycznie wyliczonej różnicy Przed vs Po
+  const deltaBanner = document.getElementById('prepost-delta-banner');
+  const saveTesterBtn = document.getElementById('prepost-save-tester-btn');
+  if (pp.preScore !== null && pp.postScore !== null) {
+    deltaBanner.classList.remove('hidden');
+    const diff = pp.postScore - pp.preScore;
+    const pctDiff = Math.round((diff / PREPOST_QUESTIONS.length) * 100);
+    const headlineEl = document.getElementById('prepost-delta-headline');
+    const subEl = document.getElementById('prepost-delta-sub');
+
+    if (diff > 0) {
+      headlineEl.textContent = `Twój wynik wzrósł z ${pp.preScore}/3 na ${pp.postScore}/3 (+${pctDiff}%)`;
+      subEl.textContent = 'Konkretny, mierzalny przyrost wiedzy naukowej po przejściu przez Rentgen Etykiety!';
+    } else if (diff === 0 && pp.postScore === 3) {
+      headlineEl.textContent = `Wynik maksymalny utrzymany: ${pp.preScore}/3 → ${pp.postScore}/3 (100%)`;
+      subEl.textContent = 'Pełna znajomość zasad chemicznych, prawnych i certyfikacyjnych już od startu.';
+    } else if (diff === 0) {
+      headlineEl.textContent = `Wynik bez zmian: ${pp.preScore}/3 → ${pp.postScore}/3 (0%)`;
+      subEl.textContent = 'Sprawdź klucze naukowe pod pytaniami, aby utrwalić brakujące zagadnienie.';
+    } else {
+      headlineEl.textContent = `Zmiana wyniku z ${pp.preScore}/3 na ${pp.postScore}/3 (${pctDiff}%)`;
+      subEl.textContent = 'Sprawdź klucze odpowiedzi poniżej i powtórz wybrany przykład w Rentgenie.';
+    }
+
+    saveTesterBtn.classList.toggle('hidden', Boolean(pp.savedToLog));
+  } else {
+    deltaBanner.classList.add('hidden');
+  }
+
+  // Renderowanie 3 pytań kontrolnych
+  const qContainer = document.getElementById('prepost-questions-container');
+  qContainer.innerHTML = '';
+
+  PREPOST_QUESTIONS.forEach((q, qIdx) => {
+    const selectedOpt = currentAnswers[qIdx];
+    const block = document.createElement('div');
+    block.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90';
+
+    const optionsHtml = q.options.map((opt, optIdx) => {
+      const isSelected = selectedOpt === optIdx;
+      let cls = 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300';
+      if (showSolutions) {
+        if (optIdx === q.correctIndex) {
+          cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+        } else if (isSelected && optIdx !== q.correctIndex) {
+          cls = 'border-rose-400 bg-rose-50 text-rose-900';
+        } else {
+          cls = 'border-slate-200 bg-white/60 text-slate-400';
+        }
+      } else if (isSelected) {
+        cls = 'border-indigo-600 bg-indigo-50 text-indigo-950 font-bold ring-1 ring-indigo-300';
+      }
+
+      return `
+        <button type="button" data-pp-q="${qIdx}" data-pp-opt="${optIdx}" class="w-full text-left px-3 py-2 rounded-xl border text-xs leading-snug transition-all ${cls}">
+          ${opt}
+        </button>
+      `;
+    }).join('');
+
+    block.innerHTML = `
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">${q.pillar}</div>
+      <div class="text-xs font-extrabold text-slate-900 mb-2 leading-relaxed">${q.question}</div>
+      <div class="space-y-1.5">${optionsHtml}</div>
+      ${showSolutions ? `<div class="mt-2 pt-2 border-t border-slate-200 text-[11px] font-semibold text-emerald-800">✓ ${q.takeaway}</div>` : ''}
+    `;
+
+    block.querySelectorAll('[data-pp-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.ppQ);
+        const oi = Number(btn.dataset.ppOpt);
+        if (phase === 'pre') {
+          appState.prePost.preAnswers[qi] = oi;
+        } else {
+          appState.prePost.postAnswers[qi] = oi;
+        }
+        saveState();
+        renderPrePostWidget();
+      });
+    });
+
+    qContainer.appendChild(block);
+  });
+
+  // Przycisk zatwierdzający daną fazę
+  const submitBtn = document.getElementById('prepost-submit-btn');
+  if (phase === 'pre') {
+    submitBtn.textContent = pp.preScore !== null
+      ? `Zaktualizuj wynik PRZED (obecnie: ${pp.preScore}/3) i przejdź do Rentgena →`
+      : 'Zapisz wynik PRZED (bez podpowiedzi) i przejdź do Rentgena →';
+  } else {
+    submitBtn.textContent = pp.postScore !== null
+      ? `Przelicz ponownie wynik PO (obecnie: ${pp.postScore}/3)`
+      : 'Zatwierdź odpowiedzi PO i wylicz przyrost wiedzy (%)';
+  }
+
+  renderPrePostHistoryLog();
+}
+
+function submitPrePostPhase() {
+  const pp = appState.prePost;
+  const phase = pp.activePhase || 'pre';
+  const answers = phase === 'pre' ? pp.preAnswers : pp.postAnswers;
+
+  if (answers.some(a => a === null)) {
+    showToast('Zaznacz odpowiedź we wszystkich 3 pytaniach kontrolnych!', 'error');
     return;
   }
 
-  box.classList.remove('hidden');
-  count.textContent = appState.forumFeedbacks.length;
-  list.innerHTML = '';
+  const score = PREPOST_QUESTIONS.reduce((acc, q, idx) => acc + (answers[idx] === q.correctIndex ? 1 : 0), 0);
 
-  appState.forumFeedbacks.slice().reverse().forEach(fb => {
+  if (phase === 'pre') {
+    pp.preScore = score;
+    pp.activePhase = 'post';
+    pp.savedToLog = false;
+    saveState();
+    updateNavBadges();
+    renderPrePostWidget();
+    showToast(`Zapisano wynik PRZED: ${score}/3! Teraz przejdź przez Rentgen Etykiety i wróć na pomiar PO.`);
+    switchTab('xray');
+  } else {
+    pp.postScore = score;
+    pp.savedToLog = false;
+    if (pp.preScore === null) {
+      showToast(`Twój wynik PO wynosi ${score}/3 (aby wyliczyć różnicę %, wykonaj wcześniej pomiar PRZED).`);
+    } else {
+      const pctDiff = Math.round(((pp.postScore - pp.preScore) / PREPOST_QUESTIONS.length) * 100);
+      const sign = pctDiff >= 0 ? `+${pctDiff}%` : `${pctDiff}%`;
+      showToast(`Pomiar zakończony: ${pp.preScore}/3 → ${pp.postScore}/3 (${sign})!`);
+    }
+    saveState();
+    updateNavBadges();
+    renderPrePostWidget();
+  }
+}
+
+function renderPrePostHistoryLog() {
+  const logBox = document.getElementById('prepost-log-box');
+  const listEl = document.getElementById('prepost-log-list');
+  const countEl = document.getElementById('prepost-log-count');
+  const avgEl = document.getElementById('prepost-log-avg');
+
+  const history = appState.prePostHistory || [];
+  if (history.length === 0) {
+    logBox.classList.add('hidden');
+    return;
+  }
+
+  logBox.classList.remove('hidden');
+  countEl.textContent = String(history.length);
+
+  const avgPre = (history.reduce((s, x) => s + x.pre, 0) / history.length).toFixed(1).replace('.', ',');
+  const avgPost = (history.reduce((s, x) => s + x.post, 0) / history.length).toFixed(1).replace('.', ',');
+  const avgPct = Math.round(history.reduce((s, x) => s + x.pctDiff, 0) / history.length);
+  avgEl.textContent = `Śr. ${avgPre}/3 → ${avgPost}/3 (${avgPct >= 0 ? '+' : ''}${avgPct}%)`;
+
+  listEl.innerHTML = '';
+  history.slice().reverse().forEach((entry, idx) => {
+    const num = history.length - idx;
     const li = document.createElement('li');
-    li.className = 'p-2 rounded-lg bg-slate-50 border border-slate-200';
-    li.textContent = `${'★'.repeat(fb.stars)} – ${fb.note || '(bez komentarza)'}`;
-    list.appendChild(li);
+    li.className = 'flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200';
+    const sign = entry.pctDiff >= 0 ? `+${entry.pctDiff}%` : `${entry.pctDiff}%`;
+    li.innerHTML = `
+      <span class="font-semibold text-slate-700">Tester #${num}</span>
+      <span class="font-extrabold text-emerald-700">${entry.pre}/3 → ${entry.post}/3 (${sign})</span>
+    `;
+    listEl.appendChild(li);
   });
 }
 
 /* =========================================================================
-   9. INICJALIZACJA APLIKACJI I ZDARZENIA
+   8. INICJALIZACJA APLIKACJI I ZDARZENIA (DOMContentLoaded)
    ========================================================================= */
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
 
-  // Nawigacja zakładek
-  document.querySelectorAll('.nav-tab').forEach(btn => {
+  // Nawigacja główna (4 moduły naukowe + zakładka pomocnicza)
+  document.querySelectorAll('.nav-tab, .nav-tab-aux').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
   document.getElementById('brand-home-btn').addEventListener('click', () => switchTab('xray'));
@@ -1998,46 +2474,16 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
   });
 
-  // Sklepowy pasek kategorii (przyciski główne i rozwijane podkategorie)
-  document.querySelectorAll('.quick-cat-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.quickCat;
-      appState.xrayCategoryFilter = cat;
-      const firstMatch = PRODUCTS.findIndex(p => p.mainCategory === cat);
-      if (firstMatch >= 0) appState.currentProductIndex = firstMatch;
-      renderXrayView();
-      switchTab('xray');
-    });
+  // Szybkie przejścia do Testu PRZED/PO
+  document.getElementById('btn-jump-pretest').addEventListener('click', () => {
+    appState.prePost.activePhase = appState.prePost.preScore === null ? 'pre' : 'post';
+    renderPrePostWidget();
+    switchTab('sources', 'smart-prepost-card');
   });
-
-  document.querySelectorAll('[data-cat-action]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const action = btn.dataset.catAction;
-      if (action === 'xray') {
-        const idx = PRODUCTS.findIndex(p => p.id === btn.dataset.targetId);
-        if (idx >= 0) {
-          appState.xrayCategoryFilter = 'all';
-          appState.currentProductIndex = idx;
-          appState.activeLayerKey = 'chemia';
-          renderXrayView();
-          switchTab('xray');
-        }
-      } else if (action === 'scanner-drug') {
-        appState.scannerMode = 'drugs';
-        appState.activeDrugScanId = btn.dataset.targetId;
-        renderScannerView();
-        switchTab('scanner');
-      } else if (action === 'scanner-cert') {
-        appState.scannerMode = 'certs';
-        appState.activeCertScanId = btn.dataset.targetId;
-        renderScannerView();
-        switchTab('scanner');
-      } else if (action === 'planner') {
-        document.getElementById('planner-category-select').value = btn.dataset.targetCat || 'all';
-        renderPlannerResults();
-        switchTab('planner');
-      }
-    });
+  document.getElementById('btn-goto-posttest').addEventListener('click', () => {
+    appState.prePost.activePhase = appState.prePost.preScore === null ? 'pre' : 'post';
+    renderPrePostWidget();
+    switchTab('sources', 'smart-prepost-card');
   });
 
   // Filtry kategorii w Rentgenie
@@ -2050,57 +2496,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       renderXrayView();
     });
-  });
-
-  // Zdarzenia Skanera / Aparatu
-  document.querySelectorAll('.scanner-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      appState.scannerMode = btn.dataset.scannerMode;
-      renderScannerView();
-    });
-  });
-
-  document.getElementById('btn-toggle-camera').addEventListener('click', () => {
-    if (activeCameraStream) stopCamera();
-    else startCamera();
-  });
-
-  document.getElementById('scanner-file-input').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    stopCamera();
-    const imgEl = document.getElementById('scanner-uploaded-img');
-    const placeholder = document.getElementById('scanner-placeholder');
-    const reader = new FileReader();
-    reader.onload = () => {
-      imgEl.src = reader.result;
-      imgEl.classList.remove('hidden');
-      placeholder.classList.add('hidden');
-      document.getElementById('scanner-status-tag').textContent = `Wgrano zdjęcie: ${file.name} (wybierz dopasowanie poniżej)`;
-      showToast('Zdjęcie załadowane w wizjerze skanera!');
-    };
-    reader.readAsDataURL(file);
-  });
-
-  // Zdarzenia Planera Zakupów
-  document.getElementById('planner-category-select').addEventListener('change', renderPlannerResults);
-  document.getElementById('planner-max-price').addEventListener('input', renderPlannerResults);
-  document.querySelectorAll('.planner-store-cb, .planner-pref-cb').forEach(cb => {
-    cb.addEventListener('change', renderPlannerResults);
-  });
-  document.getElementById('planner-reset-filters-btn').addEventListener('click', () => {
-    document.getElementById('planner-category-select').value = 'all';
-    document.getElementById('planner-max-price').value = '80';
-    document.querySelectorAll('.planner-store-cb, .planner-pref-cb').forEach(cb => { cb.checked = false; });
-    renderPlannerResults();
-  });
-  document.getElementById('planner-clear-cart-btn').addEventListener('click', () => {
-    appState.shoppingList = [];
-    saveState();
-    updateNavBadges();
-    renderShoppingCart();
-    renderPlannerResults();
-    showToast('Lista zakupów została wyczyszczona.');
   });
 
   // Zdarzenia Rentgena
@@ -2121,6 +2516,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   document.getElementById('btn-goto-quiz-from-xray').addEventListener('click', () => switchTab('quiz'));
+
+  // Zdarzenia Skanera
+  document.querySelectorAll('.scanner-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appState.scannerMode = btn.dataset.scannerMode;
+      renderScannerView();
+    });
+  });
+  document.getElementById('btn-toggle-camera').addEventListener('click', () => {
+    if (activeCameraStream) stopCamera();
+    else startCamera();
+  });
+  document.getElementById('scanner-file-input').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    stopCamera();
+    const imgEl = document.getElementById('scanner-uploaded-img');
+    const placeholder = document.getElementById('scanner-placeholder');
+    const reader = new FileReader();
+    reader.onload = () => {
+      imgEl.src = reader.result;
+      imgEl.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      document.getElementById('scanner-status-tag').textContent = `Załadowano obraz: ${file.name} – sprawdź numer w rejestrze!`;
+      showToast('Zdjęcie wgrane! Pamiętaj o weryfikacji kodu jednostki w oficjalnym rejestrze.');
+    };
+    reader.readAsDataURL(file);
+  });
 
   // Zdarzenia Quizu
   document.querySelectorAll('.quiz-start-card').forEach(card => {
@@ -2149,36 +2572,68 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-copy-cheatsheet').addEventListener('click', copyCheatSheetText);
   document.getElementById('btn-print-cheatsheet').addEventListener('click', () => window.print());
 
-  // Zdarzenia Ankiety Forum
-  updateStarButtons(5);
-  document.querySelectorAll('.star-btn').forEach(btn => {
-    btn.addEventListener('click', () => updateStarButtons(Number(btn.dataset.star)));
-  });
-  document.getElementById('forum-feedback-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const noteInput = document.getElementById('feedback-note');
-    appState.forumFeedbacks.push({
-      stars: selectedStars,
-      note: noteInput.value.trim(),
-      date: new Date().toISOString()
+  // Zdarzenia Kierunku rozwoju 2027 (porównywarka substancji czynnych)
+  document.querySelectorAll('.roadmap-sub-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appState.activeRoadmapSubstance = btn.dataset.substanceId;
+      saveState();
+      renderRoadmapSubstance();
     });
-    saveState();
-    noteInput.value = '';
-    renderSavedFeedbacks();
-    showToast('Dziękujemy! Opinia testera została zapisana.');
   });
 
-  // Modal resetu postępu (z obsługą klawisza Escape)
+  // Zdarzenia Mini-testu PRZED i PO (Miernik SMART)
+  document.querySelectorAll('.prepost-phase-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appState.prePost.activePhase = btn.dataset.prepostPhase;
+      saveState();
+      renderPrePostWidget();
+    });
+  });
+  document.getElementById('prepost-submit-btn').addEventListener('click', submitPrePostPhase);
+  document.getElementById('prepost-reset-current-btn').addEventListener('click', () => {
+    appState.prePost = {
+      activePhase: 'pre',
+      preAnswers: [null, null, null],
+      postAnswers: [null, null, null],
+      preScore: null,
+      postScore: null,
+      savedToLog: false
+    };
+    saveState();
+    updateNavBadges();
+    renderPrePostWidget();
+    showToast('Przygotowano czysty formularz Przed/Po dla kolejnego testera.');
+  });
+  document.getElementById('prepost-save-tester-btn').addEventListener('click', () => {
+    const pp = appState.prePost;
+    if (pp.preScore === null || pp.postScore === null || pp.savedToLog) return;
+    const pctDiff = Math.round(((pp.postScore - pp.preScore) / PREPOST_QUESTIONS.length) * 100);
+    appState.prePostHistory.push({
+      pre: pp.preScore,
+      post: pp.postScore,
+      pctDiff,
+      date: new Date().toISOString()
+    });
+    pp.savedToLog = true;
+    saveState();
+    renderPrePostWidget();
+    showToast('Zapisano wynik testera w dzienniku badań SMART!');
+  });
+
+  // Modal resetu postępu
   const resetModal = document.getElementById('reset-modal');
+  const openResetModal = () => {
+    resetModal.classList.remove('hidden');
+    resetModal.classList.add('flex');
+  };
   const closeResetModal = () => {
     resetModal.classList.add('hidden');
     resetModal.classList.remove('flex');
   };
 
-  document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
-    resetModal.classList.remove('hidden');
-    resetModal.classList.add('flex');
-  });
+  document.getElementById('open-reset-modal-btn').addEventListener('click', openResetModal);
+  const mobileResetBtn = document.getElementById('open-reset-modal-btn-mobile');
+  if (mobileResetBtn) mobileResetBtn.addEventListener('click', openResetModal);
   document.getElementById('cancel-reset-btn').addEventListener('click', closeResetModal);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !resetModal.classList.contains('hidden')) {
@@ -2192,20 +2647,25 @@ document.addEventListener('DOMContentLoaded', () => {
     appState.currentProductIndex = 0;
     appState.xrayCategoryFilter = 'all';
     appState.activeLayerKey = 'chemia';
-    appState.shoppingList = [];
+    appState.prePost = {
+      activePhase: 'pre',
+      preAnswers: [null, null, null],
+      postAnswers: [null, null, null],
+      preScore: null,
+      postScore: null,
+      savedToLog: false
+    };
     saveState();
     closeResetModal();
     renderXrayView();
-    renderShoppingCart();
-    renderPlannerResults();
-    showToast('Postęp oraz lista zakupów zostały zresetowane.');
+    renderPrePostWidget();
+    showToast('Postęp w Rentgenie, Quizie i teście Przed/Po został zresetowany.');
   });
 
-  // Pierwsze renderowanie widoków
+  // Pierwsze renderowanie widoków (ekran startowy: Moduł 1 – Rentgen Etykiety)
   renderXrayView();
   renderScannerView();
-  renderShoppingCart();
-  renderPlannerResults();
-  renderSavedFeedbacks();
+  renderRoadmapSubstance();
+  renderPrePostWidget();
   switchTab('xray');
 });
